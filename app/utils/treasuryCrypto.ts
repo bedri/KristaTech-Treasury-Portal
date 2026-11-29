@@ -6,9 +6,9 @@ import { ripemd160 } from '@noble/hashes/ripemd160'
 
 export const LEGACY_BLS_DST = 'BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_NUL_'
 export const BLS_DST = 'BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_NUL_KRISTA_LLMQ_TREASURY_V1_'
-export const CORE_VERSION = 'v1.5.9.0'
-export const PROTOCOL_VERSION = 70983
-export const QUORUM_EQUIVOCATION_GUARD_SECS = 45
+export const CORE_VERSION = 'v1.6.0.0'
+export const PROTOCOL_VERSION = 70984
+export const QUORUM_EQUIVOCATION_GUARD_SECS = 25
 
 export const CHAIN_DEFAULTS: Readonly<
   Record<

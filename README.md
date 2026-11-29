@@ -1,6 +1,6 @@
 # KristaTech Treasury Portal
 
-Zero-custody Layer-1 Developer Fund governance & H+1 LLMQ Quorum signing web portal for **KristaTech (`KRISTA`)**, aligned with **KristaTech Core v1.5.9.0** (`PROTOCOL_VERSION = 70983`, `KTDIP3`, `UPGRADE_FAIRNESS` Balanced Model D, `Hardening_v3`, and `Hardening_v4`).
+Zero-custody Layer-1 Developer Fund governance & H+1 LLMQ Quorum signing web portal for **KristaTech (`KRISTA`)**, aligned with **KristaTech Core v1.6.0.0** (`PROTOCOL_VERSION = 70984`, `KTDIP3`, `UPGRADE_FAIRNESS` Balanced Model D, `Hardening_v3`, and `Hardening_v4`).
 
 ## Setup & Commands
 
@@ -36,7 +36,7 @@ By default, the server resolves `kristatechd` JSON-RPC settings from environment
   All treasury `CBLSSignedData` signatures (145B pure KTDIP3 Operator BLS via `SignBLSOperatorOnly` / `DeriveBLSFromCKey`, or 209B+ hybrid BLS+ECDSA) and aggregated quorum verifications use the dedicated Treasury DST:
   `BLS_DST = "BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_NUL_KRISTA_LLMQ_TREASURY_V1_"`
   Legacy un-domained signatures (`BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_NUL_`) are strictly rejected.
-- **`45s` Anti-Equivocation Window:** `QUORUM_EQUIVOCATION_GUARD_SECS = 45` (matching `src/llmq.h`).
+- **`25s` Anti-Equivocation & `15s` Slot Settle Window:** `QUORUM_EQUIVOCATION_GUARD_SECS = 25` and `QUORUM_MIN_SLOT_SETTLE_SECS = 15` (`ComputeQuorumProposalSlot`, matching `src/llmq.h`).
 - **Balanced Model D (`UPGRADE_FAIRNESS` + `Hardening_v4`):**
   `15` committee seats (`8` MN + `2` Coin-Lock + `3` PoW-Lock + `2` Free Entry `0` KRISTA) with `60% / 15 = 4.00%` equal seat payout, `ADAM_FAIR_COORD_V5` (`>=55%` active MN VRF floor), `10%` signer-only LLMQ rewards with V4 `M-4` PoSe (`-5` recovery for signers without LLMQ omission penalty; `+5` for silent primary ADAM/coordinators), `5%` passive MN, `25%` producer (`22%` staker + `3%` coordinator in PoS), and `50/50` unclaimed burn/treasury split.
 

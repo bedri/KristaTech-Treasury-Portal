@@ -142,10 +142,10 @@ describe('treasuryCrypto — Encoding, WIF & Address Validation', () => {
     assert.equal(maskIpAddress('KTeRC2Kj8hXcuzRohxPp2LtYFRJm2BceRoP'), 'On-Chain MN')
   })
 
-  it('enforces Krista Core v1.5.9.0 (Proto 70983) dynamic LLMQ scaling (5->9->11->15), V4 2/3+1 BFT thresholds, V3 Treasury BLS_DST, and governance start heights', () => {
-    assert.equal(CORE_VERSION, 'v1.5.9.0')
-    assert.equal(PROTOCOL_VERSION, 70983)
-    assert.equal(QUORUM_EQUIVOCATION_GUARD_SECS, 45)
+  it('enforces Krista Core v1.6.0.0 (Proto 70984) dynamic LLMQ scaling (5->9->11->15), V4 2/3+1 BFT thresholds, V3 Treasury BLS_DST, and governance start heights', () => {
+    assert.equal(CORE_VERSION, 'v1.6.0.0')
+    assert.equal(PROTOCOL_VERSION, 70984)
+    assert.equal(QUORUM_EQUIVOCATION_GUARD_SECS, 25)
     assert.equal(BLS_DST, 'BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_NUL_KRISTA_LLMQ_TREASURY_V1_')
     assert.equal(LEGACY_BLS_DST, 'BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_NUL_')
 
