@@ -291,7 +291,7 @@ onMounted(() => {
         <div class="flex flex-wrap items-center gap-4">
           <span class="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#7695CD]">
             <span class="w-2 h-2 rounded-full bg-[#7695CD]"></span>
-            Core v2.0.0.0 &bull; Proto 71000 &bull; KTDIP3 &amp; Fairness &bull; Hardening V4 &bull; BLS12-381
+            Core v2.0.0.1 &bull; Proto 71001 &bull; KTDIP3 &amp; Fairness &bull; Hardening V4 &bull; BLS12-381
           </span>
           <a
             href="https://krista.kristalteknoloji.com"
