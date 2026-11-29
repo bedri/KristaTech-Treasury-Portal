@@ -1,6 +1,6 @@
 # KristaTech Treasury Portal
 
-Zero-custody Layer-1 Developer Fund governance & H+1 LLMQ Quorum signing web portal for **KristaTech (`KRISTA`)**, aligned with **KristaTech Core v1.6.0.0** (`PROTOCOL_VERSION = 70984`, `KTDIP3`, `UPGRADE_FAIRNESS` Balanced Model D, `Hardening_v3`, and `Hardening_v4`).
+Zero-custody Layer-1 Developer Fund governance & H+1 LLMQ Quorum signing web portal for **KristaTech (`KRISTA`)**, aligned with **KristaTech Core v2.0.0.0** (`PROTOCOL_VERSION = 71000`, `KTDIP3`, `UPGRADE_FAIRNESS` Balanced Model D, `Hardening_v3`, and `Hardening_v4`).
 
 ## Setup & Commands
 

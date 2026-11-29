@@ -6,8 +6,8 @@ import { ripemd160 } from '@noble/hashes/ripemd160'
 
 export const LEGACY_BLS_DST = 'BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_NUL_'
 export const BLS_DST = 'BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_NUL_KRISTA_LLMQ_TREASURY_V1_'
-export const CORE_VERSION = 'v1.6.0.0'
-export const PROTOCOL_VERSION = 70984
+export const CORE_VERSION = 'v2.0.0.0'
+export const PROTOCOL_VERSION = 71000
 export const QUORUM_EQUIVOCATION_GUARD_SECS = 25
 
 export const CHAIN_DEFAULTS: Readonly<
@@ -22,7 +22,7 @@ export const CHAIN_DEFAULTS: Readonly<
 > = Object.freeze({
   main: Object.freeze({
     devFundAddr: 'KTeRC2Kj8hXcuzRohxPp2LtYFRJm2BceRoP',
-    treasuryPubKey: '024897ee03b6f8133aa5fc926c8f9fd83b1454a817fda9fc907de18866eba0030a',
+    treasuryPubKey: '022fde6139ab4727f5a3d60a716ad63c57a417e169ceec2c98cba5498df5e8340f',
     treasuryGovernanceStartHeight: 200
   }),
   test: Object.freeze({
