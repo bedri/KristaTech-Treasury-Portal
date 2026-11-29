@@ -65,6 +65,9 @@ interface ProposalSignature {
 
 interface ProposalItem {
   id: string
+  title?: string
+  purpose?: string
+  description?: string
   txHash: string
   rawTxHex: string
   targetAddress: string
@@ -249,6 +252,9 @@ const filteredProposals = computed(() => {
     }
     if (!query) return true
     return (
+      String(p.title || '').toLowerCase().includes(query) ||
+      String(p.purpose || '').toLowerCase().includes(query) ||
+      String(p.description || '').toLowerCase().includes(query) ||
       p.targetAddress.toLowerCase().includes(query) ||
       p.txHash.toLowerCase().includes(query) ||
       p.id.toLowerCase().includes(query)
@@ -1277,6 +1283,37 @@ async function signProposal(proposal: ProposalItem) {
                 </span>
                 <span class="text-xs font-bold text-[#7695CD] ml-1">KRISTA</span>
               </div>
+            </div>
+
+            <!-- Proposal Title, Purpose & Detailed Description -->
+            <div
+              v-if="proposal.title || proposal.purpose || proposal.description"
+              class="p-3.5 rounded-xl bg-[var(--krista-surface)] border border-[var(--krista-border)] space-y-2"
+            >
+              <div v-if="proposal.title || proposal.purpose" class="space-y-1">
+                <h3
+                  v-if="proposal.title"
+                  class="text-base font-extrabold text-[var(--krista-text)] leading-snug break-words"
+                >
+                  {{ proposal.title }}
+                </h3>
+                <p v-if="proposal.purpose" class="inline-flex flex-wrap items-center gap-1.5 text-xs">
+                  <span
+                    class="px-2 py-0.5 rounded-md font-bold uppercase tracking-wider bg-[#7695CD]/15 text-[#7695CD] border border-[#7695CD]/30"
+                  >
+                    {{ t('proposalPurposePrefix') }}
+                  </span>
+                  <span class="font-semibold text-[var(--krista-text)] break-words">
+                    {{ proposal.purpose }}
+                  </span>
+                </p>
+              </div>
+              <p
+                v-if="proposal.description"
+                class="text-xs text-[var(--krista-text-muted)] leading-relaxed whitespace-pre-line break-words pt-1 border-t border-[var(--krista-border)]/70"
+              >
+                {{ proposal.description }}
+              </p>
             </div>
 
             <!-- Recipient Address & Proposal txHash -->

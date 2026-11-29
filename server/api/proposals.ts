@@ -7,6 +7,7 @@ import {
   readProposalsAtomically,
   resolveClientIp,
   sanitizeRpcErrorMessage,
+  validateProposalMetadata,
   writeProposalsAtomically
 } from '../utils/security'
 import {
@@ -157,7 +158,12 @@ export default defineEventHandler(async (event) => {
       }
 
       try {
-        const { rawTxHex, txHash, targetAddress, amount } = body as Record<string, any>
+        const { title, purpose, description, rawTxHex, txHash, targetAddress, amount } =
+          body as Record<string, any>
+        const meta = validateProposalMetadata({ title, purpose, description })
+        if (!meta.valid) {
+          return { success: false, error: meta.error }
+        }
         if (!rawTxHex || !txHash || !targetAddress || amount === undefined || amount === null) {
           return { success: false, error: 'Missing parameters' }
         }
@@ -354,6 +360,9 @@ export default defineEventHandler(async (event) => {
 
         const newProposal = {
           id: crypto.randomUUID(),
+          title: meta.title,
+          purpose: meta.purpose,
+          description: meta.description,
           rawTxHex: cleanRawHex,
           txHash: cleanTxHash,
           inputOutpoints: Array.from(currentTxOutpoints),

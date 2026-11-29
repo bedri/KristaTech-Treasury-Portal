@@ -21,6 +21,7 @@ import {
   callKristaRpc,
   configureProposalsFileForTests,
   readProposalsAtomically,
+  validateProposalMetadata,
   writeProposalsAtomically
 } from '../server/utils/security.ts'
 
@@ -246,5 +247,73 @@ describe('server/utils/security — Anti-Spoofing IP Resolution, Rate Limiting &
       if (prevUrl === undefined) delete process.env.NUXT_RPC_URL
       else process.env.NUXT_RPC_URL = prevUrl
     }
+  })
+
+  it('requires valid title, purpose, and description metadata on proposal creation', () => {
+    const ok = validateProposalMetadata({
+      title: '  Explorer   Sunucu Altyapısı  ',
+      purpose: '  Seed 3 Explorer & API barındırma gideri  ',
+      description: '2026 Q4 döneminde Explorer ve halka açık RPC\ndüğümü barındırma ödemesi.\r\nFatura #KR-01'
+    })
+    assert.equal(ok.valid, true)
+    if (ok.valid) {
+      assert.equal(ok.title, 'Explorer Sunucu Altyapısı')
+      assert.equal(ok.purpose, 'Seed 3 Explorer & API barındırma gideri')
+      assert.ok(ok.description.includes('\nFatura #KR-01'))
+      assert.equal(ok.description.includes('\r'), false)
+    }
+
+    assert.equal(validateProposalMetadata({}).valid, false)
+    assert.equal(
+      validateProposalMetadata({ title: '  ', purpose: 'Valid purpose', description: 'Valid long description' })
+        .valid,
+      false
+    )
+    assert.equal(
+      validateProposalMetadata({ title: 'AB', purpose: 'Valid purpose', description: 'Valid long description' })
+        .valid,
+      false
+    )
+    assert.equal(
+      validateProposalMetadata({ title: 'A'.repeat(121), purpose: 'Valid purpose', description: 'Valid long description' })
+        .valid,
+      false
+    )
+    assert.equal(
+      validateProposalMetadata({ title: 'Valid Title', purpose: 'Four', description: 'Valid long description' })
+        .valid,
+      false
+    )
+    assert.equal(
+      validateProposalMetadata({ title: 'Valid Title', purpose: 'B'.repeat(201), description: 'Valid long description' })
+        .valid,
+      false
+    )
+    assert.equal(
+      validateProposalMetadata({ title: 'Valid Title', purpose: 'Valid purpose', description: 'Too short' })
+        .valid,
+      false
+    )
+    assert.equal(
+      validateProposalMetadata({ title: 'Valid Title', purpose: 'Valid purpose', description: 'C'.repeat(2001) })
+        .valid,
+      false
+    )
+    assert.equal(
+      validateProposalMetadata({
+        title: 'Line1\nLine2',
+        purpose: 'Valid purpose',
+        description: 'Valid long description'
+      }).valid,
+      false
+    )
+    assert.equal(
+      validateProposalMetadata({
+        title: 'Valid Title',
+        purpose: 'Valid purpose',
+        description: 'Valid description\u0007with bell'
+      }).valid,
+      false
+    )
   })
 })

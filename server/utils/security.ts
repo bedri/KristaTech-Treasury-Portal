@@ -262,6 +262,98 @@ export function clearRateLimitsForTests(): void {
   activeProposalLocks.clear()
 }
 
+export const PROPOSAL_TITLE_MIN = 3
+export const PROPOSAL_TITLE_MAX = 120
+export const PROPOSAL_PURPOSE_MIN = 5
+export const PROPOSAL_PURPOSE_MAX = 200
+export const PROPOSAL_DESCRIPTION_MIN = 10
+export const PROPOSAL_DESCRIPTION_MAX = 2000
+
+function hasControlChars(text: string, allowNewlinesAndTabs: boolean): boolean {
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i)
+    if (allowNewlinesAndTabs && (code === 0x09 || code === 0x0a)) {
+      continue
+    }
+    if (code <= 0x1f || code === 0x7f) {
+      return true
+    }
+  }
+  return false
+}
+
+export type ProposalMetadataValidationResult =
+  | { valid: true; title: string; purpose: string; description: string }
+  | { valid: false; error: string }
+
+/**
+ * Validates and normalizes mandatory proposal title, purpose, and description metadata.
+ */
+export function validateProposalMetadata(input: {
+  title?: unknown
+  purpose?: unknown
+  description?: unknown
+}): ProposalMetadataValidationResult {
+  if (
+    typeof input.title !== 'string' ||
+    typeof input.purpose !== 'string' ||
+    typeof input.description !== 'string'
+  ) {
+    return {
+      valid: false,
+      error: 'Proposal title, purpose, and description are required'
+    }
+  }
+
+  if (hasControlChars(input.title, false) || hasControlChars(input.purpose, false)) {
+    return {
+      valid: false,
+      error: 'Proposal title and purpose must not contain control or newline characters'
+    }
+  }
+
+  const normalizedDescRaw = input.description.replace(/\r\n?/g, '\n')
+  if (hasControlChars(normalizedDescRaw, true)) {
+    return {
+      valid: false,
+      error: 'Proposal description must not contain disallowed control characters'
+    }
+  }
+
+  const cleanTitle = input.title.trim().replace(/\s+/g, ' ')
+  const cleanPurpose = input.purpose.trim().replace(/\s+/g, ' ')
+  const cleanDescription = normalizedDescRaw.trim()
+
+  if (cleanTitle.length < PROPOSAL_TITLE_MIN || cleanTitle.length > PROPOSAL_TITLE_MAX) {
+    return {
+      valid: false,
+      error: `Proposal title must be between ${PROPOSAL_TITLE_MIN} and ${PROPOSAL_TITLE_MAX} characters`
+    }
+  }
+  if (cleanPurpose.length < PROPOSAL_PURPOSE_MIN || cleanPurpose.length > PROPOSAL_PURPOSE_MAX) {
+    return {
+      valid: false,
+      error: `Proposal purpose must be between ${PROPOSAL_PURPOSE_MIN} and ${PROPOSAL_PURPOSE_MAX} characters`
+    }
+  }
+  if (
+    cleanDescription.length < PROPOSAL_DESCRIPTION_MIN ||
+    cleanDescription.length > PROPOSAL_DESCRIPTION_MAX
+  ) {
+    return {
+      valid: false,
+      error: `Proposal description must be between ${PROPOSAL_DESCRIPTION_MIN} and ${PROPOSAL_DESCRIPTION_MAX} characters`
+    }
+  }
+
+  return {
+    valid: true,
+    title: cleanTitle,
+    purpose: cleanPurpose,
+    description: cleanDescription
+  }
+}
+
 /**
  * Sanitizes RPC or internal errors so credentials, local file paths, or internal ports are not leaked.
  */

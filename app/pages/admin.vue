@@ -12,16 +12,60 @@ const toast = useToast()
 const router = useRouter()
 const { data: quorumData } = useFetch<any>('/api/quorum')
 
+const title = ref('')
+const purpose = ref('')
+const description = ref('')
 const targetAddress = ref('')
 const amount = ref<number | string>('')
 const rawTxHex = ref('')
 const isCreating = ref(false)
 
+const titleInputRef = ref<HTMLInputElement | null>(null)
+const purposeInputRef = ref<HTMLInputElement | null>(null)
+const descriptionInputRef = ref<HTMLTextAreaElement | null>(null)
+const addressInputRef = ref<HTMLInputElement | null>(null)
+const amountInputRef = ref<HTMLInputElement | null>(null)
+const rawTxInputRef = ref<HTMLTextAreaElement | null>(null)
+
 const touched = reactive({
+  title: false,
+  purpose: false,
+  description: false,
   address: false,
   amount: false,
   rawTxHex: false
 })
+
+function hasDisallowedControlChars(text: string, allowNewlinesAndTabs: boolean): boolean {
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i)
+    if (allowNewlinesAndTabs && (code === 0x09 || code === 0x0a)) continue
+    if (code <= 0x1f || code === 0x7f) return true
+  }
+  return false
+}
+
+const isTitleValid = computed(() => {
+  if (hasDisallowedControlChars(title.value, false)) return false
+  const clean = title.value.trim().replace(/\s+/g, ' ')
+  return clean.length >= 3 && clean.length <= 120
+})
+
+const isPurposeValid = computed(() => {
+  if (hasDisallowedControlChars(purpose.value, false)) return false
+  const clean = purpose.value.trim().replace(/\s+/g, ' ')
+  return clean.length >= 5 && clean.length <= 200
+})
+
+const normalizedDescription = computed(() => description.value.replace(/\r\n?/g, '\n'))
+
+const isDescriptionValid = computed(() => {
+  if (hasDisallowedControlChars(normalizedDescription.value, true)) return false
+  const clean = normalizedDescription.value.trim()
+  return clean.length >= 10 && clean.length <= 2000
+})
+
+const descriptionCharCount = computed(() => normalizedDescription.value.trim().length)
 
 const isAddressValid = computed(() => {
   const clean = targetAddress.value.trim()
@@ -39,9 +83,30 @@ const isRawTxHexValid = computed(() => {
   return clean.length >= 20 && clean.length % 2 === 0 && /^[0-9a-fA-F]+$/.test(clean)
 })
 
+const titleHasError = computed(() => touched.title && !isTitleValid.value)
+const purposeHasError = computed(() => touched.purpose && !isPurposeValid.value)
+const descriptionHasError = computed(() => touched.description && !isDescriptionValid.value)
 const addressHasError = computed(() => touched.address && !isAddressValid.value)
 const amountHasError = computed(() => touched.amount && !isAmountValid.value)
 const rawTxHexHasError = computed(() => touched.rawTxHex && !isRawTxHexValid.value)
+
+function onTitleInput() {
+  if (touched.title && isTitleValid.value) {
+    touched.title = false
+  }
+}
+
+function onPurposeInput() {
+  if (touched.purpose && isPurposeValid.value) {
+    touched.purpose = false
+  }
+}
+
+function onDescriptionInput() {
+  if (touched.description && isDescriptionValid.value) {
+    touched.description = false
+  }
+}
 
 function onAddressInput() {
   if (touched.address && isAddressValid.value) {
@@ -98,12 +163,39 @@ async function copyText(value: string) {
   }
 }
 
+function focusFirstInvalidField() {
+  if (!isTitleValid.value) {
+    titleInputRef.value?.focus()
+  } else if (!isPurposeValid.value) {
+    purposeInputRef.value?.focus()
+  } else if (!isDescriptionValid.value) {
+    descriptionInputRef.value?.focus()
+  } else if (!isAddressValid.value) {
+    addressInputRef.value?.focus()
+  } else if (!isAmountValid.value) {
+    amountInputRef.value?.focus()
+  } else if (!isRawTxHexValid.value) {
+    rawTxInputRef.value?.focus()
+  }
+}
+
 async function createProposal() {
+  touched.title = true
+  touched.purpose = true
+  touched.description = true
   touched.address = true
   touched.amount = true
   touched.rawTxHex = true
 
-  if (!isAddressValid.value || !isAmountValid.value || !isRawTxHexValid.value) {
+  if (
+    !isTitleValid.value ||
+    !isPurposeValid.value ||
+    !isDescriptionValid.value ||
+    !isAddressValid.value ||
+    !isAmountValid.value ||
+    !isRawTxHexValid.value
+  ) {
+    focusFirstInvalidField()
     toast.add({
       title: t('toastMissingTitle'),
       description: t('toastMissingCreateDesc'),
@@ -114,6 +206,9 @@ async function createProposal() {
 
   isCreating.value = true
   try {
+    const cleanTitle = title.value.trim().replace(/\s+/g, ' ')
+    const cleanPurpose = purpose.value.trim().replace(/\s+/g, ' ')
+    const cleanDescription = normalizedDescription.value.trim()
     const cleanHex = rawTxHex.value.trim()
     const txHash = calculateTxHash(cleanHex)
     const normalizedAddr = normalizeTaprootAddress(targetAddress.value.trim())
@@ -122,6 +217,9 @@ async function createProposal() {
       method: 'POST',
       body: {
         action: 'create',
+        title: cleanTitle,
+        purpose: cleanPurpose,
+        description: cleanDescription,
         rawTxHex: cleanHex,
         txHash,
         targetAddress: normalizedAddr,
@@ -262,24 +360,162 @@ async function createProposal() {
       class="krista-card p-6 sm:p-8 space-y-6"
       @submit.prevent="createProposal"
     >
+      <!-- Mandatory Proposal Identity & Scope Metadata -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Proposal Title -->
+        <div
+          class="krista-field-group p-4 rounded-xl bg-[var(--krista-surface)] border border-[var(--krista-border)] space-y-1.5"
+          :class="{ 'has-error-fallback': titleHasError }"
+        >
+          <label
+            for="proposal-title"
+            class="block text-xs font-bold uppercase tracking-wider text-[var(--krista-text)]"
+          >
+            {{ t('proposalTitleLabel') }} <span aria-hidden="true">*</span>
+          </label>
+          <p id="proposal-title-hint" class="krista-field-hint text-xs text-[var(--krista-text-muted)]">
+            {{ t('proposalTitleHint') }}
+          </p>
+          <input
+            id="proposal-title"
+            ref="titleInputRef"
+            v-model="title"
+            name="title"
+            type="text"
+            required
+            minlength="3"
+            maxlength="120"
+            autocomplete="off"
+            enterkeyhint="next"
+            :placeholder="t('proposalTitlePlaceholder')"
+            :aria-describedby="titleHasError ? 'proposal-title-hint proposal-title-error' : 'proposal-title-hint'"
+            :aria-invalid="titleHasError ? 'true' : 'false'"
+            class="krista-input w-full px-3.5 py-2.5 rounded-xl text-sm bg-[var(--krista-bg-elevated)] text-[var(--krista-text)] border border-[var(--krista-border)] focus:outline-none"
+            :class="{ 'user-invalid-fallback': titleHasError }"
+            @input="onTitleInput"
+            @blur="touched.title = true"
+          />
+          <p
+            v-if="titleHasError"
+            id="proposal-title-error"
+            role="alert"
+            class="text-xs font-semibold text-red-400 pt-1"
+          >
+            {{ t('proposalTitleError') }}
+          </p>
+        </div>
+
+        <!-- Proposal Purpose -->
+        <div
+          class="krista-field-group p-4 rounded-xl bg-[var(--krista-surface)] border border-[var(--krista-border)] space-y-1.5"
+          :class="{ 'has-error-fallback': purposeHasError }"
+        >
+          <label
+            for="proposal-purpose"
+            class="block text-xs font-bold uppercase tracking-wider text-[var(--krista-text)]"
+          >
+            {{ t('proposalPurposeLabel') }} <span aria-hidden="true">*</span>
+          </label>
+          <p id="proposal-purpose-hint" class="krista-field-hint text-xs text-[var(--krista-text-muted)]">
+            {{ t('proposalPurposeHint') }}
+          </p>
+          <input
+            id="proposal-purpose"
+            ref="purposeInputRef"
+            v-model="purpose"
+            name="purpose"
+            type="text"
+            required
+            minlength="5"
+            maxlength="200"
+            autocomplete="off"
+            enterkeyhint="next"
+            :placeholder="t('proposalPurposePlaceholder')"
+            :aria-describedby="purposeHasError ? 'proposal-purpose-hint proposal-purpose-error' : 'proposal-purpose-hint'"
+            :aria-invalid="purposeHasError ? 'true' : 'false'"
+            class="krista-input w-full px-3.5 py-2.5 rounded-xl text-sm bg-[var(--krista-bg-elevated)] text-[var(--krista-text)] border border-[var(--krista-border)] focus:outline-none"
+            :class="{ 'user-invalid-fallback': purposeHasError }"
+            @input="onPurposeInput"
+            @blur="touched.purpose = true"
+          />
+          <p
+            v-if="purposeHasError"
+            id="proposal-purpose-error"
+            role="alert"
+            class="text-xs font-semibold text-red-400 pt-1"
+          >
+            {{ t('proposalPurposeError') }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Detailed Proposal Description -->
+      <div
+        class="krista-field-group p-4 rounded-xl bg-[var(--krista-surface)] border border-[var(--krista-border)] space-y-1.5"
+        :class="{ 'has-error-fallback': descriptionHasError }"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <label
+            for="proposal-description"
+            class="block text-xs font-bold uppercase tracking-wider text-[var(--krista-text)]"
+          >
+            {{ t('proposalDescriptionLabel') }} <span aria-hidden="true">*</span>
+          </label>
+          <span class="text-[11px] font-mono text-[var(--krista-text-muted)]">
+            {{ descriptionCharCount }} / 2000
+          </span>
+        </div>
+        <p id="proposal-description-hint" class="krista-field-hint text-xs text-[var(--krista-text-muted)]">
+          {{ t('proposalDescriptionHint') }}
+        </p>
+        <textarea
+          id="proposal-description"
+          ref="descriptionInputRef"
+          v-model="description"
+          name="description"
+          rows="4"
+          required
+          minlength="10"
+          maxlength="2000"
+          :placeholder="t('proposalDescriptionPlaceholder')"
+          :aria-describedby="descriptionHasError ? 'proposal-description-hint proposal-description-error' : 'proposal-description-hint'"
+          :aria-invalid="descriptionHasError ? 'true' : 'false'"
+          class="krista-input w-full p-3.5 rounded-xl text-sm bg-[var(--krista-bg-elevated)] text-[var(--krista-text)] border border-[var(--krista-border)] focus:outline-none custom-scroll resize-y"
+          :class="{ 'user-invalid-fallback': descriptionHasError }"
+          @input="onDescriptionInput"
+          @blur="touched.description = true"
+        ></textarea>
+        <p
+          v-if="descriptionHasError"
+          id="proposal-description-error"
+          role="alert"
+          class="text-xs font-semibold text-red-400 pt-1"
+        >
+          {{ t('proposalDescriptionError') }}
+        </p>
+      </div>
+
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <!-- Target Recipient KRISTA Address -->
         <div
           class="krista-field-group p-4 rounded-xl bg-[var(--krista-surface)] border border-[var(--krista-border)] space-y-1.5"
+          :class="{ 'has-error-fallback': addressHasError }"
         >
           <label
             for="proposal-target-address"
             class="block text-xs font-bold uppercase tracking-wider text-[var(--krista-text)]"
           >
-            {{ t('targetAddressLabel') }} *
+            {{ t('targetAddressLabel') }} <span aria-hidden="true">*</span>
           </label>
           <!-- Format hint placed ABOVE input so autocomplete popovers do not cover it -->
-          <p id="target-address-hint" class="text-xs text-[var(--krista-text-muted)]">
+          <p id="target-address-hint" class="krista-field-hint text-xs text-[var(--krista-text-muted)]">
             {{ t('targetAddressHint') }}
           </p>
           <input
             id="proposal-target-address"
+            ref="addressInputRef"
             v-model="targetAddress"
+            name="targetAddress"
             type="text"
             required
             autocomplete="off"
@@ -287,9 +523,10 @@ async function createProposal() {
             autocapitalize="none"
             spellcheck="false"
             placeholder="KT... / kt1p... / kt..."
-            aria-describedby="target-address-hint target-address-error"
-            :aria-invalid="addressHasError ? 'true' : undefined"
+            :aria-describedby="addressHasError ? 'target-address-hint target-address-error' : 'target-address-hint'"
+            :aria-invalid="addressHasError ? 'true' : 'false'"
             class="krista-input w-full px-3.5 py-2.5 rounded-xl text-sm font-mono bg-[var(--krista-bg-elevated)] text-[var(--krista-text)] border border-[var(--krista-border)] focus:outline-none"
+            :class="{ 'user-invalid-fallback': addressHasError }"
             @input="onAddressInput"
             @blur="touched.address = true"
           />
@@ -306,29 +543,33 @@ async function createProposal() {
         <!-- Spend Amount (KRISTA) -->
         <div
           class="krista-field-group p-4 rounded-xl bg-[var(--krista-surface)] border border-[var(--krista-border)] space-y-1.5"
+          :class="{ 'has-error-fallback': amountHasError }"
         >
           <label
             for="proposal-amount"
             class="block text-xs font-bold uppercase tracking-wider text-[var(--krista-text)]"
           >
-            {{ t('amountLabel') }} *
+            {{ t('amountLabel') }} <span aria-hidden="true">*</span>
           </label>
           <!-- Format hint placed ABOVE input -->
-          <p id="proposal-amount-hint" class="text-xs text-[var(--krista-text-muted)]">
+          <p id="proposal-amount-hint" class="krista-field-hint text-xs text-[var(--krista-text-muted)]">
             {{ t('amountHint') }}
           </p>
           <input
             id="proposal-amount"
+            ref="amountInputRef"
             v-model="amount"
+            name="amount"
             type="number"
             step="any"
             min="0.00000001"
             max="210000000"
             required
             placeholder="250.00"
-            aria-describedby="proposal-amount-hint proposal-amount-error"
-            :aria-invalid="amountHasError ? 'true' : undefined"
+            :aria-describedby="amountHasError ? 'proposal-amount-hint proposal-amount-error' : 'proposal-amount-hint'"
+            :aria-invalid="amountHasError ? 'true' : 'false'"
             class="krista-input w-full px-3.5 py-2.5 rounded-xl text-sm font-mono bg-[var(--krista-bg-elevated)] text-[var(--krista-text)] border border-[var(--krista-border)] focus:outline-none"
+            :class="{ 'user-invalid-fallback': amountHasError }"
             @input="onAmountInput"
             @blur="touched.amount = true"
           />
@@ -346,29 +587,33 @@ async function createProposal() {
       <!-- Treasury-Signed Raw Transaction Hex -->
       <div
         class="krista-field-group p-4 rounded-xl bg-[var(--krista-surface)] border border-[var(--krista-border)] space-y-1.5"
+        :class="{ 'has-error-fallback': rawTxHexHasError }"
       >
         <label
           for="proposal-raw-tx-hex"
           class="block text-xs font-bold uppercase tracking-wider text-[var(--krista-text)]"
         >
-          {{ t('rawTxHexLabel') }} *
+          {{ t('rawTxHexLabel') }} <span aria-hidden="true">*</span>
         </label>
         <!-- Format hint placed ABOVE textarea -->
-        <p id="raw-tx-hex-hint" class="text-xs text-[var(--krista-text-muted)]">
+        <p id="raw-tx-hex-hint" class="krista-field-hint text-xs text-[var(--krista-text-muted)]">
           {{ t('rawTxHexHint') }}
         </p>
         <textarea
           id="proposal-raw-tx-hex"
+          ref="rawTxInputRef"
           v-model="rawTxHex"
+          name="rawTxHex"
           rows="6"
           required
           autocorrect="off"
           autocapitalize="none"
           spellcheck="false"
           placeholder="0200000001..."
-          aria-describedby="raw-tx-hex-hint raw-tx-hex-error"
-          :aria-invalid="rawTxHexHasError ? 'true' : undefined"
-          class="krista-input w-full p-3.5 rounded-xl text-xs font-mono bg-[var(--krista-bg-elevated)] text-[var(--krista-text)] border border-[var(--krista-border)] focus:outline-none custom-scroll"
+          :aria-describedby="rawTxHexHasError ? 'raw-tx-hex-hint raw-tx-hex-error' : 'raw-tx-hex-hint'"
+          :aria-invalid="rawTxHexHasError ? 'true' : 'false'"
+          class="krista-input w-full p-3.5 rounded-xl text-xs font-mono bg-[var(--krista-bg-elevated)] text-[var(--krista-text)] border border-[var(--krista-border)] focus:outline-none custom-scroll resize-y"
+          :class="{ 'user-invalid-fallback': rawTxHexHasError }"
           @input="onRawTxInput"
           @blur="touched.rawTxHex = true"
         ></textarea>
