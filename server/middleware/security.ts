@@ -10,6 +10,15 @@ export default defineEventHandler((event) => {
     setHeader(event, headerName, headerValue)
   }
 
+  const forwardedProto = String(getRequestHeader(event, 'x-forwarded-proto') || '')
+    .split(',')[0]
+    ?.trim()
+    .toLowerCase()
+  const isEncryptedSocket = Boolean((event.node?.req?.socket as any)?.encrypted)
+  if (forwardedProto === 'https' || isEncryptedSocket) {
+    setHeader(event, 'Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
+  }
+
   const rawPath = (event.path || '').split('?')[0] || ''
   let normalizedPath = rawPath
   try {

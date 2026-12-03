@@ -110,6 +110,11 @@ async function getAdamSeed(height: number): Promise<Buffer> {
   return promise
 }
 
+// 5-second coalesced in-memory response cache to prevent RPC storms on concurrent hits
+const QUORUM_CACHE_TTL_MS = 5_000
+let cachedQuorumResponse: { data: any; expiresAt: number } | null = null
+let inFlightQuorumPromise: Promise<any> | null = null
+
 export default defineEventHandler(async (event) => {
   const clientIp = resolveClientIp(event)
   const rateCheck = checkApiRateLimit('quorum-get', clientIp, 60, 60_000)
@@ -121,7 +126,17 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  try {
+  const now = Date.now()
+  if (cachedQuorumResponse && now < cachedQuorumResponse.expiresAt) {
+    return cachedQuorumResponse.data
+  }
+
+  if (inFlightQuorumPromise) {
+    return await inFlightQuorumPromise
+  }
+
+  const computeQuorumPayload = async () => {
+    try {
     // Query live blockchain state and live registered Masternode list directly from kristatechd
     const [blockChainInfo, rawMns] = await Promise.all([
       callRpc('getblockchaininfo'),
@@ -347,7 +362,7 @@ export default defineEventHandler(async (event) => {
     const hardeningV3Active = isUpgradeActive(['Hardening v3', 'Hardening_v3'], targetHeight >= 1)
     const hardeningV4Active = isUpgradeActive(['Hardening v4', 'Hardening_v4'], targetHeight >= 1)
 
-    return {
+    const payload = {
       success: true,
       coreVersion: CORE_VERSION,
       protocolVersion: PROTOCOL_VERSION,
@@ -382,6 +397,11 @@ export default defineEventHandler(async (event) => {
       ),
       members: quorumMembers
     }
+    cachedQuorumResponse = {
+      data: payload,
+      expiresAt: Date.now() + QUORUM_CACHE_TTL_MS
+    }
+    return payload
   } catch (error: any) {
     return {
       success: false,
@@ -390,4 +410,10 @@ export default defineEventHandler(async (event) => {
       error: sanitizeRpcErrorMessage(error, 'Unable to reach KristaTech RPC node')
     }
   }
+  }
+
+  inFlightQuorumPromise = computeQuorumPayload().finally(() => {
+    inFlightQuorumPromise = null
+  })
+  return await inFlightQuorumPromise
 })

@@ -19,7 +19,10 @@ export default defineNuxtConfig({
   },
   routeRules: {
     '/**': {
-      headers: { ...SECURITY_HEADERS }
+      headers: {
+        ...SECURITY_HEADERS,
+        'Strict-Transport-Security': 'max-age=31536000; includeSubDomains'
+      }
     }
   },
   devServer: {

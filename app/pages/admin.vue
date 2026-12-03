@@ -146,7 +146,7 @@ const cliTemplate = computed(() => {
     `kristatech-cli createrawtransaction '[{"txid":"<DEV_FUND_UTXO_TXID>","vout":0}]' '{"${addr}":${amt},"${devFundChangeAddr}":<CHANGE_AMOUNT>}'`,
     '',
     '# 2. Sign with the Consensus Treasury Private Key (SIGHASH_ALL):',
-    `kristatech-cli signrawtransactionwithkey "<UNSIGNED_HEX>" '["<TREASURY_PRIVATE_KEY_WIF>"]'`
+    `kristatech-cli signrawtransaction "<UNSIGNED_HEX>" '[]' '["<TREASURY_PRIVATE_KEY_WIF>"]' "ALL"`
   ].join('\n')
 })
 
