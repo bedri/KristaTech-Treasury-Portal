@@ -310,6 +310,22 @@ onMounted(() => {
             Explorer
           </a>
           <a
+            href="https://wallet.kristalteknoloji.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:text-[#7695CD] transition-colors font-medium"
+          >
+            Wallet
+          </a>
+          <a
+            href="https://mescal.kristalteknoloji.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:text-[#7695CD] transition-colors font-medium"
+          >
+            MESCAL
+          </a>
+          <a
             href="https://github.com/bedri/KristaTech-KRISTA"
             target="_blank"
             rel="noopener noreferrer"
