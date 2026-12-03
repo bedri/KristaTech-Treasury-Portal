@@ -80,10 +80,10 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       quorumDip3NeedsOperatorKeyTitle: 'KTDIP3 Soğuk Sahip Anahtarı Algılandı — Operatör BLS Anahtarı Gerekli',
       quorumDip3NeedsOperatorKeyDesc:
         'Girdiğiniz WIF anahtarı bu KTDIP3 Masternode’un soğuk sahip (owner) anahtarıdır, ancak harici bir Operatör BLS anahtarı kayıtlıdır. KTDIP3 Hot/Cold izolasyonu gereği lütfen sıcak düğümünüzdeki 64 karakterlik hex BLS Operatör Gizli Anahtarını girin.',
-      dip3BadgeLabel: 'KTDIP3 • Fairness',
+      dip3BadgeLabel: 'KTDIP3 • KTIP-0016 • SegWit',
       liveMasternodesLabel: 'Canlı Aktif Masternode (On-Chain)',
       quorumScalingNote: 'Dinamik Ölçekleme: 5 → 9 → 11 → 15',
-      devFundAddressLabel: 'Developer Fund Adresi (%7.0 Sabit + %50 Sahipsiz Pay)',
+      devFundAddressLabel: 'Developer Fund Adresi (%7.0 Sabit + %50 Sahipsiz • 240 Blok / 2 Saat)',
       activeQuorumSeed: 'Deterministik Quorum Seed',
       quorumMembersTitle: 'Aktif Quorum Üyeleri (Seçmen Masternode Komitesi)',
       quorumMembersSubtitle:
@@ -153,8 +153,8 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       step3Title: '3. Quorum Oylamasına Sunun',
       step3Desc: 'İmzalı hex kodunu aşağıya yapıştırın; sistem Hazine imzasını doğrulayıp oylamayı başlatır.',
       targetAddressLabel: 'Alıcı (Hedef) KRISTA Adresi',
-      targetAddressHint: 'Biçim: Mainnet için KT... / kt1p..., Testnet/Regtest için kt... / tk1p... / rt1p... / ktrt1p...',
-      targetAddressError: 'Lütfen geçerli bir KRISTA cüzdan adresi girin (Base58Check veya 62 karakter Bech32m Taproot).',
+      targetAddressHint: 'Biçim: Mainnet için KT... / kt1q... / kt1p..., Testnet/Regtest için kt... / tk1q... / tk1p... / ktrt1q... / ktrt1p...',
+      targetAddressError: 'Lütfen geçerli bir KRISTA cüzdan adresi girin (Base58Check, Bech32 SegWit v0 veya Bech32m Taproot).',
       amountLabel: 'Harcama Miktarı (KRISTA)',
       amountHint: 'Alıcı adresine ödenecek net KRISTA tutarı (örn. 250.00)',
       amountError: 'Lütfen 0’dan büyük geçerli bir KRISTA miktarı girin.',
@@ -189,16 +189,16 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       toastCreateErrorTitle: 'Teklif Oluşturulamadı',
       toastKeyMismatch: 'Girdiğiniz WIF veya BLS gizli anahtarı seçilen masternode’un açık anahtarı ile eşleşmiyor!',
       footerRights: 'KristaTech Developers (KRISTA). Açık kaynaklı merkeziyetsiz hazine yönetişimi.',
-      archModalTitle: 'KristaTech Core v2.0.0.1 (Proto 71001) — KTDIP3 Hazine & H+1 Quorum Güvenlik Mimarisi',
-      archPoint1Title: '1. Dinamik LLMQ Quorum (5→9→11→15), KTDIP3 & wallet.dat (mnmeta)',
+      archModalTitle: 'KristaTech Core v2.3.1.0 (Proto 71009) — KTIP-0016, KTIP-0015 & O(1) LLMQ Hazine Güvenlik Mimarisi',
+      archPoint1Title: '1. Dinamik LLMQ Quorum (5→9→11→15), KTDIP3 & O(1) 99B Kompakt BLS',
       archPoint1Desc:
-        'Aktif Masternode sayısına göre kuorum boyutu dinamik ölçeklenir ve 2/3+1 BFT süper çoğunluğu uygulanır (<25 MN: 4/5, ≥25: 7/9, ≥50: 8/11, ≥100: 11/15); KTDIP3 operatör BLS anahtarı başına en fazla 1 koltuk seçilir. Eski masternode.conf dosyası wallet.dat mnmeta ve anlık uç tabanlı sıcak düğüm keşfiyle değiştirildi. Ağda <5 aktif MN (4.200 KRISTA teminat, 15 onay) bulunduğunda tüm gerçek MN’ler korunur; eksik koltuklar kota sınırlı ADAM havuzundan (en fazla 1 Coin-Lock [250] + 3 Funded PoW [10] + Open PoW [0 KRISTA], 240 anahtarlı 15-bit HashX11KVS) tamamlanır.',
-      archPoint2Title: '2. 17 KRISTA Sabit Başlangıç, %7.0 Hazine & UPGRADE_FAIRNESS Model D',
+        'Aktif Masternode sayısına göre kuorum boyutu dinamik ölçeklenir ve 2/3+1 BFT süper çoğunluğu uygulanır (<25 MN: 4/5, ≥25: 7/9, ≥50: 8/11, ≥100: 11/15); KTDIP3 operatör BLS anahtarı başına en fazla 1 koltuk seçilir. Eski masternode.conf dosyası wallet.dat mnmeta ile değiştirilmiştir. Gerçek MN (<5 MN, 4.200 KRISTA teminat) eksikliklerinde koltuklar ADAM (Coin-Lock [250] / Ücretsiz [0 KRISTA]) havuzundan tamamlanır.',
+      archPoint2Title: '2. KTIP-0016 Rol Ayrımı (%45/%35/%20), 10 ADAM & KTIP-0015 Ödül Defteri',
       archPoint2Desc:
-        'Blok 2+ 17 KRISTA sabit emisyon (%2.15/259.200 blok azalım, 210M tavan) üzerinden %7.0 Developer Fund (Mainnet #200 yönetişim aktivasyonu) ve %93.0 Net Havuz ayrılır. Dengeli Model D (UPGRADE_FAIRNESS + Hardening V4); 4.200:250:10 Orantılı Sermaye VRF (ADAM_FAIR_COORD_V5 ≥%55 MN tabanı), 17 tek-geçişli algoritma, 15 koltuklu (8+2+3+2) %60/15 = %4.00 eşit komite payı, %10 İmzacı LLMQ ödülü (V4 M-4 PoSe: imzacılara -5 PoSe iyileşmesi, LLMQ ihmal cezası yok; sessiz birincil ADAM/koordinatöre +5 PoSe), PoL (3x) ve %50/%50 yakım/hazine bölüşümü uygular.',
-      archPoint3Title: '3. KTDIP3 Hot/Cold İzolasyonu, 25s Anti-Equivocation & Sıfır Gözetim',
+        'Blok 2+ 17 KRISTA sabit emisyon (%2.15/259.200 blok azalım, 210M tavan) üzerinden %7.0 Developer Fund (Mainnet #200, 240 blok / 2 saat epoch) ve %93.0 Net Havuz ayrılır. KTIP-0016 ile 3-katmanlı rol ayrımı uygulanır (MN’ler madencilik dışında; 10-koltuklu ADAM [5 Coin-Lock 250 + 5 Ücretsiz 0 KRISTA, 150 kapasite, 10 KRISTA PoW-Lock kaldırıldı]): %45 MN (%10 Pasif + %35’e kadar İmzacı LLMQ [M < 25 iken M/25 kademeli geçiş]: -5 PoSe iyileşmesi, yalnızca birincil Koordinatöre +5, 120 blok cooldown), %35+ ADAM (%3.50/koltuk denge + kullanılmayan LLMQ payı 0 enflasyonla eklenir) ve %20 Üretici (%17 Staker + %3 Koordinatör, PoL 3x). KTIP-0015 rewarddb defteri olgun ödülleri (4.20 KRISTA / 2.880 blok) otomatik akıtır ve OP_RETURN <"KTBRN"> ile %50/%50 yakar/hazineye aktarır.',
+      archPoint3Title: '3. Kanonik O(1) CQuorumSignature (0x02/0x03), Native SegWit & Sıfır Gözetim',
       archPoint3Desc:
-        'Hazine harcamaları Hazine ECDSA (SIGHASH_ALL) + H+1 2/3+1 BFT süper çoğunluk CBLSSignedData (KRISTA_LLMQ_TREASURY_V1_ alan etiketli 145B saf KTDIP3 Operatör BLS [SignBLSOperatorOnly / DeriveBLSFromCKey] veya 209B+ Hibrit BLS+ECDSA) gerektirir. 25sn çift imza (anti-equivocation) koruması uygulanır; WIF veya 64-hex BLS anahtarınız tarayıcıdan asla çıkmaz ve anında sıfırlanır.'
+        'Hazine harcamaları Legacy Hazine ECDSA (SIGHASH_ALL; SegWit dışı) + H+1 2/3+1 BFT süper çoğunluk kanonik O(1) CQuorumSignature (KRISTA_LLMQ_TREASURY_V1_ alan etiketli tam 99 bayt 0x02 Kompakt Toplu BLS veya 0x03 Hibrit Bootstrap BLS) ve 25sn çift imza koruması gerektirir. Alıcı çıktıları Native SegWit v0 (kt1q...) ve Taproot v1 (kt1p...) destekler; WIF veya 64-hex BLS anahtarınız tarayıcıdan asla çıkmaz ve anında sıfırlanır.'
     }),
     en: Object.freeze({
       skipToContent: 'Skip to main content',
@@ -241,10 +241,10 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       quorumDip3NeedsOperatorKeyTitle: 'KTDIP3 Cold Owner Key Detected — Operator BLS Key Required',
       quorumDip3NeedsOperatorKeyDesc:
         'This WIF matches the cold owner key of a KTDIP3 Masternode registered with an external Operator BLS key. Under KTDIP3 Hot/Cold isolation, please enter the 64-hex BLS Operator Secret Key from your hot node.',
-      dip3BadgeLabel: 'KTDIP3 • Fairness',
+      dip3BadgeLabel: 'KTDIP3 • KTIP-0016 • SegWit',
       liveMasternodesLabel: 'Live Active Masternodes (On-Chain)',
       quorumScalingNote: 'Dynamic Scaling: 5 → 9 → 11 → 15',
-      devFundAddressLabel: 'Developer Fund Address (7.0% Uniform + 50% Unclaimed Split)',
+      devFundAddressLabel: 'Developer Fund Address (7.0% Uniform + 50% Unclaimed • 240-Block / 2h Epoch)',
       activeQuorumSeed: 'Deterministic Quorum Seed',
       quorumMembersTitle: 'Active Quorum Members (Elected Masternode Committee)',
       quorumMembersSubtitle:
@@ -314,8 +314,8 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       step3Title: '3. Submit for Quorum Voting',
       step3Desc: 'Paste the signed hex below; the server verifies the Treasury signature and opens voting.',
       targetAddressLabel: 'Recipient (Target) KRISTA Address',
-      targetAddressHint: 'Format: KT... / kt1p... for Mainnet, kt... / tk1p... / rt1p... / ktrt1p... for Testnet/Regtest',
-      targetAddressError: 'Please enter a valid KRISTA wallet address (Base58Check or 62-char Bech32m Taproot).',
+      targetAddressHint: 'Format: KT... / kt1q... / kt1p... for Mainnet, kt... / tk1q... / tk1p... / ktrt1q... / ktrt1p... for Testnet/Regtest',
+      targetAddressError: 'Please enter a valid KRISTA wallet address (Base58Check, Bech32 SegWit v0, or Bech32m Taproot).',
       amountLabel: 'Spending Amount (KRISTA)',
       amountHint: 'Net KRISTA amount paid to the recipient address (e.g. 250.00)',
       amountError: 'Please enter a valid KRISTA amount greater than 0.',
@@ -350,16 +350,16 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       toastCreateErrorTitle: 'Proposal Creation Failed',
       toastKeyMismatch: 'The entered WIF or BLS secret key does not match the selected masternode public key!',
       footerRights: 'KristaTech Developers (KRISTA). Open-source decentralized treasury governance.',
-      archModalTitle: 'KristaTech Core v2.0.0.1 (Proto 71001) — KTDIP3 Treasury & H+1 Quorum Security Architecture',
-      archPoint1Title: '1. Dynamic LLMQ (5→9→11→15), KTDIP3 & wallet.dat (mnmeta)',
+      archModalTitle: 'KristaTech Core v2.3.1.0 (Proto 71009) — KTIP-0016, KTIP-0015 & O(1) LLMQ Security Architecture',
+      archPoint1Title: '1. Dynamic LLMQ (5→9→11→15), KTDIP3 & O(1) 99B Compact BLS',
       archPoint1Desc:
-        'Quorum size scales dynamically with a 2/3+1 BFT supermajority threshold (<25 MNs: 4/5, ≥25: 7/9, ≥50: 8/11, ≥100: 11/15) and max 1 seat per unique KTDIP3 BLS operator key. Legacy masternode.conf is retired into wallet.dat mnmeta with tip-driven hot node discovery. When <5 active MNs (4,200 KRISTA, 15 confs) exist, all real MNs are preserved and deficits fill from the quota-capped ADAM pool (max 1 Coin-Lock [250] + max 3 Funded PoW [10] + Open PoW [0 KRISTA], 240-key 15-bit HashX11KVS).',
-      archPoint2Title: '2. 17 KRISTA Start, 7.0% Treasury & UPGRADE_FAIRNESS Model D',
+        'Quorum size scales dynamically with a 2/3+1 BFT supermajority threshold (<25 MNs: 4/5, ≥25: 7/9, ≥50: 8/11, ≥100: 11/15) and max 1 seat per unique KTDIP3 BLS operator key. Legacy masternode.conf is retired into wallet.dat mnmeta with tip-driven hot node discovery. When <5 active MNs (4,200 KRISTA, 15 confs) exist, all real MNs are preserved and deficits fill from the ADAM pool (Coin-Lock [250] / Open PoW [0 KRISTA]).',
+      archPoint2Title: '2. KTIP-0016 Role Separation (45/35/20), 10 ADAM & KTIP-0015 Ledger',
       archPoint2Desc:
-        'Block 2+ starts at 17 KRISTA (2.15%/259,200-block decay, 210M cap) allocating 7.0% to the Developer Fund (Mainnet #200 governance activation) and 93.0% to the Net Pool. Under Balanced Model D (UPGRADE_FAIRNESS + Hardening V4): Proportional Capital VRF (4,200:250:10, ADAM_FAIR_COORD_V5 ≥55% MN floor), uniform 17-algo puzzles, 15 committee seats (8+2+3+2) paying 60%/15 = 4.00% equally, 10% signer-only LLMQ rewards (V4 M-4 PoSe: -5 recovery for signers with no LLMQ omission penalty; +5 for silent primary ADAM/coordinator), PoL (3x), and 50/50 burn/treasury split.',
-      archPoint3Title: '3. KTDIP3 Hot/Cold Isolation, 25s Anti-Equivocation & Zero Custody',
+        'Block 2+ starts at 17 KRISTA (2.15%/259,200-block decay, 210M cap) allocating 7.0% to the Developer Fund (Mainnet #200 governance activation, 240-block / 2h epoch) and 93.0% to the Net Pool. KTIP-0016 enforces 3-tier role separation (MNs excluded from mining; 10-seat ADAM committee: 5 Coin-Lock 250 + 5 Free Entry 0 KRISTA, cap 150, 10 KRISTA PoW-Lock removed): 45% MN (10% Passive + up to 35% Signer-Only LLMQ [M/25 ramp when M < 25]: -5 PoSe recovery, +5 only for missed primary Coordinator, 120-block cooldown), 35%+ ADAM (3.50%/seat steady-state) & 20% Producer (17% Staker + 3% Coordinator, PoL 3x). KTIP-0015 rewarddb ledger flushes at 4.20 KRISTA / 2,880 blocks with 50/50 OP_RETURN <"KTBRN"> burn/treasury split.',
+      archPoint3Title: '3. Canonical O(1) CQuorumSignature (0x02/0x03), Native SegWit & Zero Custody',
       archPoint3Desc:
-        'Treasury spends require Treasury ECDSA (SIGHASH_ALL) + H+1 2/3+1 BFT supermajority CBLSSignedData (145B pure KTDIP3 Operator BLS [SignBLSOperatorOnly / DeriveBLSFromCKey] or 209B+ Hybrid BLS+ECDSA under KRISTA_LLMQ_TREASURY_V1_) with a 25s anti-equivocation guard. Your WIF or 64-hex BLS key never leaves your browser and memory buffers are zero-filled immediately.'
+        'Treasury spends require Legacy Treasury ECDSA (SIGHASH_ALL; non-SegWit) + H+1 2/3+1 BFT supermajority canonical O(1) CQuorumSignature (exact 99B 0x02 Compact Aggregated BLS or 0x03 Hybrid Bootstrap BLS under KRISTA_LLMQ_TREASURY_V1_) with a 25s anti-equivocation guard. Recipient outputs support Native SegWit v0 (kt1q...) and Taproot v1 (kt1p...); your WIF or 64-hex BLS key never leaves your browser.'
     }),
     de: Object.freeze({
       skipToContent: 'Zum Hauptinhalt springen',
@@ -402,10 +402,10 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       quorumDip3NeedsOperatorKeyTitle: 'KTDIP3 Cold-Owner-Schlüssel erkannt — Operator-BLS-Schlüssel erforderlich',
       quorumDip3NeedsOperatorKeyDesc:
         'Dieser WIF-Schlüssel entspricht dem Cold-Owner-Schlüssel eines KTDIP3-Masternodes mit externem Operator-BLS-Schlüssel. Geben Sie unter KTDIP3 Hot/Cold-Isolation bitte den 64-stelligen Hex-BLS-Operatorschlüssel Ihres Hot-Nodes ein.',
-      dip3BadgeLabel: 'KTDIP3 • Fairness',
+      dip3BadgeLabel: 'KTDIP3 • KTIP-0016 • SegWit',
       liveMasternodesLabel: 'Aktive Live-Masternodes (On-Chain)',
       quorumScalingNote: 'Dynamische Skalierung: 5 → 9 → 11 → 15',
-      devFundAddressLabel: 'Developer-Fund-Adresse (7,0% + 50% ungenutzte Sitze)',
+      devFundAddressLabel: 'Developer-Fund-Adresse (7,0% + 50% ungenutzt • 240 Blöcke / 2h)',
       activeQuorumSeed: 'Deterministischer Quorum-Seed',
       quorumMembersTitle: 'Aktive Quorum-Mitglieder (Masternode-Komitee)',
       quorumMembersSubtitle:
@@ -474,7 +474,7 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       step3Title: '3. Zur Abstimmung einreichen',
       step3Desc: 'Fügen Sie den signierten Hex-Code unten ein, um die Quorum-Abstimmung zu starten.',
       targetAddressLabel: 'Empfänger KRISTA-Adresse',
-      targetAddressHint: 'Format: KT... / kt1p... (Mainnet), kt... / tk1p... / rt1p... / ktrt1p... (Testnet/Regtest)',
+      targetAddressHint: 'Format: KT... / kt1q... / kt1p... (Mainnet), kt... / tk1q... / tk1p... / ktrt1q... / ktrt1p... (Testnet/Regtest)',
       targetAddressError: 'Bitte geben Sie eine gültige KRISTA-Adresse ein.',
       amountLabel: 'Betrag (KRISTA)',
       amountHint: 'Nettobetrag in KRISTA an den Empfänger (z. B. 250.00)',
@@ -510,16 +510,16 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       toastCreateErrorTitle: 'Fehler beim Erstellen',
       toastKeyMismatch: 'Der eingegebene WIF- oder BLS-Schlüssel stimmt nicht mit dem gewählten Masternode überein!',
       footerRights: 'KristaTech Developers (KRISTA). Dezentrale Open-Source-Treasury-Governance.',
-      archModalTitle: 'KristaTech Core v2.0.0.1 (Proto 71001) — KTDIP3 CBLSSignedData & H+1 Quorum',
-      archPoint1Title: '1. Dynamische LLMQ (5→9→11→15), KTDIP3 & wallet.dat (mnmeta)',
+      archModalTitle: 'KristaTech Core v2.3.1.0 (Proto 71009) — KTIP-0016, KTIP-0015 & O(1) LLMQ Sicherheit',
+      archPoint1Title: '1. Dynamische LLMQ (5→9→11→15), KTDIP3 & O(1) 99B Kompakt-BLS',
       archPoint1Desc:
-        'Das Quorum skaliert dynamisch mit einer 2/3+1-BFT-Supermehrheit (<25 MNs: 4/5, ≥25: 7/9, ≥50: 8/11, ≥100: 11/15) bei max. 1 Platz pro KTDIP3-BLS-Operator; masternode.conf wurde in wallet.dat mnmeta überführt. Bei <5 aktiven MNs (4.200 KRISTA, 15 Bestätigungen) bleiben alle echten MNs erhalten und fehlende Plätze füllt der quotenbegrenzte ADAM-Pool (max. 1 Coin-Lock [250] + 3 Funded PoW [10] + Open PoW [0 KRISTA], 240-Key 15-Bit HashX11KVS).',
-      archPoint2Title: '2. 17 KRISTA Start, 7,0% Treasury & UPGRADE_FAIRNESS Model D',
+        'Das Quorum skaliert dynamisch mit einer 2/3+1-BFT-Supermehrheit (<25 MNs: 4/5, ≥25: 7/9, ≥50: 8/11, ≥100: 11/15) bei max. 1 Platz pro KTDIP3-BLS-Operator; masternode.conf wurde in wallet.dat mnmeta überführt. Bei <5 aktiven MNs (4.200 KRISTA, 15 Bestätigungen) bleiben alle echten MNs erhalten; Defizite füllt der ADAM-Pool (Coin-Lock [250] / Open PoW [0 KRISTA]).',
+      archPoint2Title: '2. KTIP-0016 Rollentrennung (45/35/20), 10 ADAM & KTIP-0015 RewardDB',
       archPoint2Desc:
-        'Ab Block 2 gelten 17 KRISTA (2,15%/259.200-Blöcke-Abnahme, 210M-Cap): 7,0% Developer Fund (Mainnet #200 Aktivierung) und 93,0% Netto-Pool. Balanced Model D (UPGRADE_FAIRNESS + Hardening V4) nutzt proportionales Kapital-VRF (4.200:250:10, ADAM_FAIR_COORD_V5 ≥55% MN-Untergrenze), 17 einheitliche Algorithmen, 15 Sitze (8+2+3+2) mit 60%/15 = 4,00% pro Platz, 10% Signer-LLMQ (V4 M-4 PoSe: -5 Erholung ohne LLMQ-Versäumnisstrafe; +5 für stillen primären ADAM/Koordinator), PoL (3x) und 50/50 Burn/Treasury.',
-      archPoint3Title: '3. KTDIP3 Hot/Cold-Isolierung, 25s Anti-Equivocation & Zero-Custody',
+        'Ab Block 2 gelten 17 KRISTA (2,15%/259.200-Blöcke-Abnahme, 210M-Cap): 7,0% Developer Fund (Mainnet #200, 240-Blöcke/2h-Epoche) und 93,0% Netto-Pool. KTIP-0016 trennt 3 Rollen (MNs aus Mining ausgeschlossen; 10-Sitze-ADAM: 5 Coin-Lock 250 + 5 Kostenlos 0 KRISTA, Limit 150): 45% MN (10% Passiv + bis zu 35% Signer-LLMQ [M/25-Rampe bei M < 25]: -5 PoSe, +5 nur primärer Koordinator, 120-Blöcke-Cooldown), 35%+ ADAM (3,50%/Platz) und 20% Producer (17% Staker + 3% Koordinator, PoL 3x). KTIP-0015 rewarddb leert bei 4,20 KRISTA / 2.880 Blöcken (50/50 OP_RETURN <"KTBRN">).',
+      archPoint3Title: '3. Kanonische O(1) CQuorumSignature (0x02/0x03), Native SegWit & Zero-Custody',
       archPoint3Desc:
-        'Erfordert Treasury-ECDSA + H+1-BFT-Supermehrheit (2/3+1) via CBLSSignedData (145B KTDIP3 Operator-BLS [SignBLSOperatorOnly / DeriveBLSFromCKey] oder 209B+ Hybrid BLS+ECDSA mit KRISTA_LLMQ_TREASURY_V1_) samt 25s-Anti-Equivocation-Schutz. Ihr WIF- oder 64-Hex-BLS-Schlüssel verlässt niemals den Browser und wird sofort gelöscht.'
+        'Erfordert Legacy Treasury-ECDSA (SIGHASH_ALL; ohne SegWit) + H+1-BFT-Supermehrheit via O(1) CQuorumSignature (exakt 99B 0x02 Compact Agg BLS oder 0x03 Hybrid Bootstrap BLS mit KRISTA_LLMQ_TREASURY_V1_) und 25s-Anti-Equivocation-Schutz. Empfänger unterstützen Native SegWit v0 (kt1q...) und Taproot v1 (kt1p...); Ihr WIF-/64-Hex-BLS-Schlüssel verlässt niemals den Browser.'
     }),
     es: Object.freeze({
       skipToContent: 'Saltar al contenido principal',
@@ -562,10 +562,10 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       quorumDip3NeedsOperatorKeyTitle: 'Clave Propietaria Fría KTDIP3 Detectada — Se Requiere Clave BLS de Operador',
       quorumDip3NeedsOperatorKeyDesc:
         'Esta clave WIF coincide con el propietario frío de un Masternode KTDIP3 con clave BLS de operador externa. Por aislamiento Hot/Cold KTDIP3, ingrese la clave secreta BLS de operador (64 hex) de su nodo activo.',
-      dip3BadgeLabel: 'KTDIP3 • Fairness',
+      dip3BadgeLabel: 'KTDIP3 • KTIP-0016 • SegWit',
       liveMasternodesLabel: 'Masternodes Activos en Vivo (On-Chain)',
       quorumScalingNote: 'Escalado Dinámico: 5 → 9 → 11 → 15',
-      devFundAddressLabel: 'Dirección del Developer Fund (7.0% + 50% No Reclamado)',
+      devFundAddressLabel: 'Dirección del Developer Fund (7.0% + 50% No Reclamado • 240 Bloques / 2h)',
       activeQuorumSeed: 'Semilla Determinista del Quórum',
       quorumMembersTitle: 'Miembros Activos del Quórum (Comité de Masternodes)',
       quorumMembersSubtitle:
@@ -634,7 +634,7 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       step3Title: '3. Enviar a Votación del Quórum',
       step3Desc: 'Pegue el hex firmado abajo para verificar la firma de Tesorería e iniciar la votación.',
       targetAddressLabel: 'Dirección KRISTA Destinataria',
-      targetAddressHint: 'Formato: KT... / kt1p... (Mainnet), kt... / tk1p... / rt1p... / ktrt1p... (Testnet/Regtest)',
+      targetAddressHint: 'Formato: KT... / kt1q... / kt1p... (Mainnet), kt... / tk1q... / tk1p... / ktrt1q... / ktrt1p... (Testnet/Regtest)',
       targetAddressError: 'Ingrese una dirección KRISTA válida.',
       amountLabel: 'Cantidad a Gastar (KRISTA)',
       amountHint: 'Monto neto en KRISTA para el destinatario (ej. 250.00)',
@@ -670,16 +670,16 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       toastCreateErrorTitle: 'Error al Crear Propuesta',
       toastKeyMismatch: '¡La clave WIF o BLS ingresada no coincide con la clave pública del masternode!',
       footerRights: 'KristaTech Developers (KRISTA). Gobernanza de tesorería descentralizada de código abierto.',
-      archModalTitle: 'KristaTech Core v2.0.0.1 (Proto 71001) — Seguridad KTDIP3 CBLSSignedData y Quórum H+1',
-      archPoint1Title: '1. LLMQ Dinámico (5→9→11→15), KTDIP3 y wallet.dat (mnmeta)',
+      archModalTitle: 'KristaTech Core v2.3.1.0 (Proto 71009) — Seguridad KTIP-0016, KTIP-0015 y Quórum O(1)',
+      archPoint1Title: '1. LLMQ Dinámico (5→9→11→15), KTDIP3 y O(1) 99B Compact BLS',
       archPoint1Desc:
-        'El quórum escala dinámicamente con supermayoría BFT 2/3+1 (<25 MNs: 4/5, ≥25: 7/9, ≥50: 8/11, ≥100: 11/15) y máx. 1 plaza por operador BLS KTDIP3; masternode.conf se retiró hacia wallet.dat mnmeta. Con <5 MNs activos (4,200 KRISTA, 15 confs) se preservan los MNs reales y las vacantes se completan desde el pool ADAM con cuota limitada (máx. 1 Coin-Lock [250] + 3 Funded PoW [10] + Open PoW [0 KRISTA], 240 claves HashX11KVS 15-bit).',
-      archPoint2Title: '2. Inicio 17 KRISTA, 7.0% Tesorería y UPGRADE_FAIRNESS Model D',
+        'El quórum escala dinámicamente con supermayoría BFT 2/3+1 (<25 MNs: 4/5, ≥25: 7/9, ≥50: 8/11, ≥100: 11/15) y máx. 1 plaza por operador BLS KTDIP3; masternode.conf se retiró hacia wallet.dat mnmeta. Con <5 MNs activos (4,200 KRISTA, 15 confs) se preservan los MNs reales y las vacantes se completan desde el pool ADAM (Coin-Lock [250] / Open PoW [0 KRISTA]).',
+      archPoint2Title: '2. Separación KTIP-0016 (45/35/20), 10 ADAM y Libro KTIP-0015',
       archPoint2Desc:
-        'Bloque 2+ emite 17 KRISTA (reducción 2.15%/259,200 bloques, tope 210M): 7.0% al Developer Fund (activación Mainnet #200) y 93.0% al Pool Neto. Balanced Model D (UPGRADE_FAIRNESS + Hardening V4) aplica VRF proporcional (4,200:250:10, ADAM_FAIR_COORD_V5 piso ≥55% MN), 17 algoritmos uniformes, 15 plazas (8+2+3+2) con 60%/15 = 4.00% por plaza, 10% LLMQ firmantes (V4 M-4 PoSe: -5 recuperación sin penalización por omisión LLMQ; +5 para ADAM/coordinador primario inactivo), PoL (3x) y división 50/50.',
-      archPoint3Title: '3. Aislamiento KTDIP3 Hot/Cold, Guardia 25s y Firma Sin Custodia',
+        'Bloque 2+ emite 17 KRISTA (reducción 2.15%/259,200 bloques, tope 210M): 7.0% al Developer Fund (Mainnet #200, época 240 bloques / 2h) y 93.0% al Pool Neto. KTIP-0016 aplica separación en 3 niveles (MNs excluidos de minería; comité ADAM de 10 plazas: 5 Coin-Lock 250 + 5 Gratis 0 KRISTA, tope 150): 45% MN (10% Pasivo + hasta 35% LLMQ firmantes [rampa M/25 si M < 25]: -5 PoSe, +5 solo Coordinador primario, cooldown 120 bloques), 35%+ ADAM (3.50%/plaza) y 20% Productor (17% Staker + 3% Coordinador, PoL 3x). El libro KTIP-0015 rewarddb liquida en 4.20 KRISTA / 2,880 bloques (50/50 OP_RETURN <"KTBRN">).',
+      archPoint3Title: '3. CQuorumSignature Canónica O(1) (0x02/0x03), Native SegWit y Sin Custodia',
       archPoint3Desc:
-        'Requiere Tesorería ECDSA + supermayoría BFT 2/3+1 H+1 CBLSSignedData (145B Operador BLS [SignBLSOperatorOnly / DeriveBLSFromCKey] o 209B+ Híbrida BLS+ECDSA con KRISTA_LLMQ_TREASURY_V1_) y guardia anti-equivocation de 25s. Su clave WIF o BLS (64 hex) nunca sale del navegador.'
+        'Requiere Tesorería ECDSA heredada (SIGHASH_ALL; no SegWit) + supermayoría BFT 2/3+1 H+1 CQuorumSignature O(1) (exacta 99B 0x02 Compact Agg BLS o 0x03 Hybrid Bootstrap BLS bajo KRISTA_LLMQ_TREASURY_V1_) con guardia anti-equivocation de 25s. Los destinatarios soportan Native SegWit v0 (kt1q...) y Taproot v1 (kt1p...); su clave WIF o BLS (64 hex) nunca sale del navegador.'
     }),
     fr: Object.freeze({
       skipToContent: 'Aller au contenu principal',
@@ -722,10 +722,10 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       quorumDip3NeedsOperatorKeyTitle: 'Clé Propriétaire Froide KTDIP3 Détectée — Clé BLS Opérateur Requise',
       quorumDip3NeedsOperatorKeyDesc:
         'Cette clé WIF correspond au propriétaire froid d’un Masternode KTDIP3 utilisant une clé BLS opérateur externe. Sous l’isolation Hot/Cold KTDIP3, saisissez la clé secrète BLS opérateur (64 hex) du nœud actif.',
-      dip3BadgeLabel: 'KTDIP3 • Fairness',
+      dip3BadgeLabel: 'KTDIP3 • KTIP-0016 • SegWit',
       liveMasternodesLabel: 'Masternodes Actifs en Direct (On-Chain)',
       quorumScalingNote: 'Mise à l’Échelle Dynamique : 5 → 9 → 11 → 15',
-      devFundAddressLabel: 'Adresse du Developer Fund (7,0 % + 50 % Non Réclamé)',
+      devFundAddressLabel: 'Adresse du Developer Fund (7,0 % + 50 % Non Réclamé • 240 Blocs / 2h)',
       activeQuorumSeed: 'Graine Déterministe du Quorum',
       quorumMembersTitle: 'Membres Actifs du Quorum (Comité de Masternodes)',
       quorumMembersSubtitle:
@@ -794,7 +794,7 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       step3Title: '3. Soumettre au Vote du Quorum',
       step3Desc: 'Collez le hex signé ci-dessous pour vérifier la signature de Trésorerie et ouvrir le vote.',
       targetAddressLabel: 'Adresse KRISTA Destinataire',
-      targetAddressHint: 'Format : KT... / kt1p... (Mainnet), kt... / tk1p... / rt1p... / ktrt1p... (Testnet/Regtest)',
+      targetAddressHint: 'Format : KT... / kt1q... / kt1p... (Mainnet), kt... / tk1q... / tk1p... / ktrt1q... / ktrt1p... (Testnet/Regtest)',
       targetAddressError: 'Veuillez saisir une adresse KRISTA valide.',
       amountLabel: 'Montant de la Dépense (KRISTA)',
       amountHint: 'Montant net en KRISTA versé au destinataire (ex. 250.00)',
@@ -830,16 +830,16 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       toastCreateErrorTitle: 'Échec de la Création',
       toastKeyMismatch: 'La clé WIF ou BLS saisie ne correspond pas à la clé publique du masternode sélectionné !',
       footerRights: 'KristaTech Developers (KRISTA). Gouvernance de trésorerie décentralisée open-source.',
-      archModalTitle: 'KristaTech Core v2.0.0.1 (Proto 71001) — Sécurité KTDIP3 CBLSSignedData & Quorum H+1',
-      archPoint1Title: '1. Quorum LLMQ (5→9→11→15), KTDIP3 & wallet.dat (mnmeta)',
+      archModalTitle: 'KristaTech Core v2.3.1.0 (Proto 71009) — Sécurité KTIP-0016, KTIP-0015 & Quorum O(1)',
+      archPoint1Title: '1. Quorum LLMQ (5→9→11→15), KTDIP3 & O(1) 99B Compact BLS',
       archPoint1Desc:
-        'Le quorum évolue dynamiquement avec une supermajorité BFT 2/3+1 (<25 MNs : 4/5, ≥25 : 7/9, ≥50 : 8/11, ≥100 : 11/15) et max 1 siège par opérateur BLS KTDIP3 ; masternode.conf a migré vers wallet.dat mnmeta. Avec <5 MNs actifs (4 200 KRISTA, 15 confs), les MNs réels sont préservés et complétés par le pool ADAM plafonné (max 1 Coin-Lock [250] + 3 Funded PoW [10] + Open PoW [0 KRISTA], 240 clés HashX11KVS 15-bit).',
-      archPoint2Title: '2. Départ 17 KRISTA, 7,0 % Trésorerie & UPGRADE_FAIRNESS Modèle D',
+        'Le quorum évolue dynamiquement avec une supermajorité BFT 2/3+1 (<25 MNs : 4/5, ≥25 : 7/9, ≥50 : 8/11, ≥100 : 11/15) et max 1 siège par opérateur BLS KTDIP3 ; masternode.conf a migré vers wallet.dat mnmeta. Avec <5 MNs actifs (4 200 KRISTA, 15 confs), les MNs réels sont préservés et complétés par le pool ADAM (Coin-Lock [250] / Open PoW [0 KRISTA]).',
+      archPoint2Title: '2. Séparation KTIP-0016 (45/35/20), 10 ADAM & Registre KTIP-0015',
       archPoint2Desc:
-        'Dès le bloc 2, émission de 17 KRISTA (décroissance 2,15 %/259 200 blocs, plafond 210M) : 7,0 % Developer Fund (activation Mainnet #200) et 93,0 % Pool Net. Modèle D équilibré (UPGRADE_FAIRNESS + Hardening V4) : VRF proportionnel (4 200:250:10, ADAM_FAIR_COORD_V5 plancher ≥55 % MN), 17 algos uniformes, 15 sièges (8+2+3+2) à 60 %/15 = 4,00 %, 10 % LLMQ signataires (V4 M-4 PoSe : -5 récupération sans pénalité d’omission LLMQ ; +5 pour ADAM/coordinateur primaire silencieux), PoL (3x) et partage 50/50.',
-      archPoint3Title: '3. Isolation KTDIP3 Hot/Cold, Garde 25s & Signature Sans Garde',
+        'Dès le bloc 2, émission de 17 KRISTA (décroissance 2,15 %/259 200 blocs, plafond 210M) : 7,0 % Developer Fund (Mainnet #200, époque 240 blocs / 2h) et 93,0 % Pool Net. KTIP-0016 applique une séparation en 3 niveaux (MNs exclus du minage ; comité ADAM de 10 sièges : 5 Coin-Lock 250 + 5 Gratuits 0 KRISTA, plafond 150) : 45 % MN (10 % Passif + jusqu’à 35 % LLMQ signataires [rampe M/25 si M < 25] : -5 PoSe, +5 uniquement pour le Coordinateur primaire, cooldown 120 blocs), 35 %+ ADAM (3,50 %/siège) et 20 % Producteur (17 % Staker + 3 % Coordinateur, PoL 3x). Le registre KTIP-0015 rewarddb verse à 4,20 KRISTA / 2 880 blocs (50/50 OP_RETURN <"KTBRN">).',
+      archPoint3Title: '3. CQuorumSignature Canonique O(1) (0x02/0x03), Native SegWit & Sans Garde',
       archPoint3Desc:
-        'Nécessite Trésorerie ECDSA + supermajorité BFT 2/3+1 H+1 CBLSSignedData (145B Opérateur BLS [SignBLSOperatorOnly / DeriveBLSFromCKey] ou 209B+ Hybride BLS+ECDSA sous KRISTA_LLMQ_TREASURY_V1_) avec garde anti-équivocation de 25s. Votre clé WIF ou BLS (64 hex) ne quitte jamais le navigateur.'
+        'Nécessite Trésorerie ECDSA héritée (SIGHASH_ALL ; hors SegWit) + supermajorité BFT 2/3+1 H+1 CQuorumSignature O(1) (99B exact 0x02 Compact Agg BLS ou 0x03 Hybride Bootstrap BLS sous KRISTA_LLMQ_TREASURY_V1_) avec garde anti-équivocation de 25s. Les sorties supportent Native SegWit v0 (kt1q...) et Taproot v1 (kt1p...) ; votre clé WIF ou BLS (64 hex) ne quitte jamais le navigateur.'
     }),
     ru: Object.freeze({
       skipToContent: 'Перейти к основному содержимому',
@@ -882,10 +882,10 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       quorumDip3NeedsOperatorKeyTitle: 'Обнаружен холодный ключ владельца KTDIP3 — требуется ключ оператора BLS',
       quorumDip3NeedsOperatorKeyDesc:
         'Этот WIF соответствует холодному ключу владельца мастерноды KTDIP3 с внешним ключом оператора BLS. Для изоляции Hot/Cold введите 64-значный hex-ключ оператора BLS с горячего узла.',
-      dip3BadgeLabel: 'KTDIP3 • Fairness',
+      dip3BadgeLabel: 'KTDIP3 • KTIP-0016 • SegWit',
       liveMasternodesLabel: 'Активные мастерноды в сети (On-Chain)',
       quorumScalingNote: 'Динамическое масштабирование: 5 → 9 → 11 → 15',
-      devFundAddressLabel: 'Адрес Developer Fund (7,0% + 50% невостребованных мест)',
+      devFundAddressLabel: 'Адрес Developer Fund (7,0% + 50% невостребованных • 240 блоков / 2ч)',
       activeQuorumSeed: 'Детерминированное зерно кворума',
       quorumMembersTitle: 'Активные члены кворума (Комитет мастернод)',
       quorumMembersSubtitle:
@@ -954,7 +954,7 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       step3Title: '3. Отправьте на голосование кворума',
       step3Desc: 'Вставьте подписанный hex ниже для проверки подписи Казначейства и запуска голосования.',
       targetAddressLabel: 'Адрес получателя KRISTA',
-      targetAddressHint: 'Формат: KT... / kt1p... (Mainnet), kt... / tk1p... / rt1p... / ktrt1p... (Testnet/Regtest)',
+      targetAddressHint: 'Формат: KT... / kt1q... / kt1p... (Mainnet), kt... / tk1q... / tk1p... / ktrt1q... / ktrt1p... (Testnet/Regtest)',
       targetAddressError: 'Введите корректный адрес кошелька KRISTA.',
       amountLabel: 'Сумма расхода (KRISTA)',
       amountHint: 'Чистая сумма KRISTA для перевода получателю (напр. 250.00)',
@@ -990,16 +990,16 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       toastCreateErrorTitle: 'Ошибка создания предложения',
       toastKeyMismatch: 'Введённый ключ WIF или BLS не соответствует публичному ключу выбранной мастерноды!',
       footerRights: 'KristaTech Developers (KRISTA). Открытое децентрализованное управление казначейством.',
-      archModalTitle: 'KristaTech Core v2.0.0.1 (Proto 71001) — Безопасность KTDIP3 CBLSSignedData и кворума H+1',
-      archPoint1Title: '1. Динамический LLMQ (5→9→11→15), KTDIP3 и wallet.dat (mnmeta)',
+      archModalTitle: 'KristaTech Core v2.3.1.0 (Proto 71009) — Архитектура KTIP-0016, KTIP-0015 и O(1) LLMQ',
+      archPoint1Title: '1. Динамический LLMQ (5→9→11→15), KTDIP3 и O(1) 99B Компакт BLS',
       archPoint1Desc:
-        'Кворум масштабируется динамически с порогом супербольшинства BFT 2/3+1 (<25 MN: 4/5, ≥25: 7/9, ≥50: 8/11, ≥100: 11/15), макс. 1 место на оператора BLS KTDIP3; masternode.conf перенесён в wallet.dat mnmeta с обнаружением горячих узлов. При <5 активных MN (4200 KRISTA, 15 подтв.) реальные MN сохраняются, а дефицит заполняет квотируемый пул ADAM (макс. 1 Coin-Lock [250] + 3 Funded PoW [10] + Open PoW [0 KRISTA], 240 ключей HashX11KVS 15-bit).',
-      archPoint2Title: '2. Старт 17 KRISTA, 7,0% Казначейство и UPGRADE_FAIRNESS Model D',
+        'Кворум масштабируется динамически с порогом супербольшинства BFT 2/3+1 (<25 MN: 4/5, ≥25: 7/9, ≥50: 8/11, ≥100: 11/15), макс. 1 место на оператора BLS KTDIP3; masternode.conf перенесён в wallet.dat mnmeta. При <5 активных MN (4200 KRISTA, 15 подтв.) реальные MN сохраняются, а дефицит заполняет пул ADAM (Coin-Lock [250] / Open PoW [0 KRISTA]).',
+      archPoint2Title: '2. Разделение KTIP-0016 (45/35/20), 10 ADAM и Реестр KTIP-0015',
       archPoint2Desc:
-        'С блока 2+ эмиссия 17 KRISTA (снижение 2,15%/259 200 блоков, потолок 210M): 7,0% в Developer Fund (активация Mainnet #200) и 93,0% в чистый пул. Сбалансированная Model D (UPGRADE_FAIRNESS + Hardening V4): пропорциональный VRF капитала (4200:250:10, ADAM_FAIR_COORD_V5 порог ≥55% MN), 17 однородных алгоритмов, 15 мест (8+2+3+2) по 60%/15 = 4,00%, 10% LLMQ подписантам (V4 M-4 PoSe: -5 восстановление без штрафа за пропуск LLMQ; +5 за молчание первичного ADAM/координатора), PoL (3x) и деление 50/50.',
-      archPoint3Title: '3. Изоляция KTDIP3 Hot/Cold, защита 25с и некастодиальная подпись',
+        'С блока 2+ эмиссия 17 KRISTA (снижение 2,15%/259 200 блоков, потолок 210M): 7,0% в Developer Fund (Mainnet #200, эпоха 240 блоков / 2ч) и 93,0% в чистый пул. KTIP-0016 разделяет 3 роли (MN исключены из майнинга; 10-местный комитет ADAM: 5 Coin-Lock 250 + 5 Бесплатно 0 KRISTA, лимит 150): 45% MN (10% Пассив + до 35% LLMQ [рампа M/25 при M < 25]: -5 PoSe, +5 только первичному Координатору, cooldown 120 блоков), 35%+ ADAM (3,50%/место) и 20% Производитель (17% Staker + 3% Координатор, PoL 3x). Реестр KTIP-0015 rewarddb выплачивает по 4,20 KRISTA / 2880 блоков (50/50 OP_RETURN <"KTBRN">).',
+      archPoint3Title: '3. Каноническая O(1) CQuorumSignature (0x02/0x03), Native SegWit и Без Кастодии',
       archPoint3Desc:
-        'Требуется Казначейство ECDSA + супербольшинство BFT 2/3+1 H+1 CBLSSignedData (145B операторский BLS [SignBLSOperatorOnly / DeriveBLSFromCKey] или 209B+ гибридный BLS+ECDSA с доменом KRISTA_LLMQ_TREASURY_V1_) и защита от двойной подписи 25с. Ваш WIF или 64-hex BLS-ключ не покидает браузер.'
+        'Требуется Legacy Казначейство ECDSA (SIGHASH_ALL; без SegWit) + супербольшинство BFT 2/3+1 H+1 CQuorumSignature O(1) (ровно 99B 0x02 Compact Agg BLS или 0x03 Hybrid Bootstrap BLS в домене KRISTA_LLMQ_TREASURY_V1_) и защита 25с. Получатели поддерживают Native SegWit v0 (kt1q...) и Taproot v1 (kt1p...); ваш WIF или 64-hex BLS-ключ не покидает браузер.'
     }),
     zh: Object.freeze({
       skipToContent: '跳转到主要内容',
@@ -1042,10 +1042,10 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       quorumDip3NeedsOperatorKeyTitle: '检测到 KTDIP3 冷所有者密钥 — 需要操作员 BLS 密钥',
       quorumDip3NeedsOperatorKeyDesc:
         '此 WIF 匹配使用外部操作员 BLS 密钥的 KTDIP3 主节点冷所有者密钥。根据 KTDIP3 热/冷隔离原则，请输入热节点上的 64 位十六进制 BLS 操作员密钥。',
-      dip3BadgeLabel: 'KTDIP3 • Fairness',
+      dip3BadgeLabel: 'KTDIP3 • KTIP-0016 • SegWit',
       liveMasternodesLabel: '链上实时活跃主节点 (On-Chain)',
       quorumScalingNote: '动态扩容：5 → 9 → 11 → 15',
-      devFundAddressLabel: '开发者基金地址 (7.0% 固定 + 50% 空缺分配)',
+      devFundAddressLabel: '开发者基金地址 (7.0% 固定 + 50% 空缺 • 240 区块 / 2小时)',
       activeQuorumSeed: '确定性仲裁种子 (Seed)',
       quorumMembersTitle: '活跃仲裁成员 (当选主节点委员会)',
       quorumMembersSubtitle: '通过 VRF/ADAM 种子为下一区块 (H+1) 选出的动态委员会（5–15 节点；<5 MN 时保留真实主节点）',
@@ -1110,7 +1110,7 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       step3Title: '3. 提交仲裁投票',
       step3Desc: '在下方粘贴签名后的 Hex；服务器验证财库签名后开启投票。',
       targetAddressLabel: '接收方 KRISTA 地址',
-      targetAddressHint: '格式：主网 KT... / kt1p...，测试网/回归网 kt... / tk1p... / rt1p... / ktrt1p...',
+      targetAddressHint: '格式：主网 KT... / kt1q... / kt1p...，测试网/回归网 kt... / tk1q... / tk1p... / ktrt1q... / ktrt1p...',
       targetAddressError: '请输入有效的 KRISTA 钱包地址。',
       amountLabel: '支出金额 (KRISTA)',
       amountHint: '支付给接收地址的净 KRISTA 数量（例如 250.00）',
@@ -1146,16 +1146,16 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       toastCreateErrorTitle: '创建提案失败',
       toastKeyMismatch: '输入的 WIF 或 BLS 密钥与所选主节点的公钥不匹配！',
       footerRights: 'KristaTech Developers (KRISTA). 开源去中心化财库治理。',
-      archModalTitle: 'KristaTech Core v2.0.0.1 (Proto 71001) — KTDIP3 CBLSSignedData 与 H+1 仲裁安全架构',
-      archPoint1Title: '1. 动态 LLMQ (5→9→11→15)、KTDIP3 与 wallet.dat (mnmeta)',
+      archModalTitle: 'KristaTech Core v2.3.1.0 (Proto 71009) — KTIP-0016、KTIP-0015 与 O(1) LLMQ 安全架构',
+      archPoint1Title: '1. 动态 LLMQ (5→9→11→15)、KTDIP3 与 O(1) 99B 紧凑 BLS',
       archPoint1Desc:
-        '仲裁采用 2/3+1 BFT 绝对多数阈值并随活跃主节点动态扩展（<25 MN: 4/5、≥25: 7/9、≥50: 8/11、≥100: 11/15），每个 KTDIP3 BLS 操作员最多 1 个席位；masternode.conf 已迁移至 wallet.dat mnmeta 并支持基于区块尖端的热节点发现。活跃主节点 <5 (4,200 KRISTA, 15 确认) 时保留全部真实主节点，缺额由配额受限的 ADAM 池（最多 1 Coin-Lock [250] + 3 Funded PoW [10] + Open PoW [0 KRISTA]，240 键 15-bit HashX11KVS）补齐。',
-      archPoint2Title: '2. 17 KRISTA 起步、7.0% 财库与 UPGRADE_FAIRNESS Model D',
+        '仲裁采用 2/3+1 BFT 绝对多数阈值并随活跃主节点动态扩展（<25 MN: 4/5、≥25: 7/9、≥50: 8/11、≥100: 11/15），每个 KTDIP3 BLS 操作员最多 1 个席位；masternode.conf 已迁移至 wallet.dat mnmeta。活跃主节点 <5 (4,200 KRISTA, 15 确认) 时保留全部真实主节点，缺额由 ADAM 池（Coin-Lock [250] / Open PoW [0 KRISTA]）补齐。',
+      archPoint2Title: '2. KTIP-0016 角色分离 (45/35/20)、10 ADAM 与 KTIP-0015 账本',
       archPoint2Desc:
-        '区块 2+ 以 17 KRISTA 起步（每 259,200 区块递减 2.15%，上限 210M）：7.0% 开发者基金（Mainnet #200 治理激活）与 93.0% 净池。均衡 Model D（UPGRADE_FAIRNESS + Hardening V4）采用 4,200:250:10 按资本比例 VRF（ADAM_FAIR_COORD_V5 ≥55% MN 下限）、17 种统一算法、15 席位 (8+2+3+2) 均分 60%/15 = 4.00%、10% 签名者 LLMQ（V4 M-4 PoSe：签名 -5 恢复且无 LLMQ 漏签惩罚；静默主 ADAM/协调者 +5）、PoL (3x) 及 50/50 分配。',
-      archPoint3Title: '3. KTDIP3 热/冷隔离、25秒防双签与零托管签名',
+        '区块 2+ 以 17 KRISTA 起步（每 259,200 区块递减 2.15%，上限 210M）：7.0% 开发者基金（Mainnet #200，240 区块 / 2小时周期）与 93.0% 净池。KTIP-0016 实施三层角色分离（MN 排除在挖矿外；10 席位 ADAM：5 Coin-Lock 250 + 5 免费 0 KRISTA，上限 150）：45% MN（10% 被动 + 最高 35% 签名者 LLMQ [M < 25 时按 M/25 递进]：-5 PoSe，仅主协调者未签 +5，120 区块冷却）、35%+ ADAM（每席 3.50%）及 20% 出块方（17% 质押 + 3% 协调者，PoL 3x）。KTIP-0015 rewarddb 账本于 4.20 KRISTA / 2,880 区块自动清算（50/50 OP_RETURN <"KTBRN">）。',
+      archPoint3Title: '3. 规范 O(1) CQuorumSignature (0x02/0x03)、Native SegWit 与零托管',
       archPoint3Desc:
-        '须具备财库 ECDSA + H+1 2/3+1 BFT 绝对多数 CBLSSignedData（KRISTA_LLMQ_TREASURY_V1_ 域下 145B 纯操作员 BLS [SignBLSOperatorOnly / DeriveBLSFromCKey] 或 209B+ 混合 BLS+ECDSA）与 25秒防双签保护。WIF 或 64 位 BLS 密钥绝不离开浏览器。'
+        '须具备传统财库 ECDSA（SIGHASH_ALL；非 SegWit）+ H+1 2/3+1 BFT 绝对多数规范 O(1) CQuorumSignature（KRISTA_LLMQ_TREASURY_V1_ 域下精确 99B 0x02 紧凑聚合 BLS 或 0x03 混合引导 BLS）与 25秒防双签保护。收款支持 Native SegWit v0 (kt1q...) 与 Taproot v1 (kt1p...)；您的 WIF 或 64 位 BLS 密钥绝不离开浏览器。'
     }),
     ja: Object.freeze({
       skipToContent: 'メインコンテンツへスキップ',
@@ -1198,10 +1198,10 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       quorumDip3NeedsOperatorKeyTitle: 'KTDIP3 コールドオーナー鍵を検出 — オペレーター BLS 鍵が必要です',
       quorumDip3NeedsOperatorKeyDesc:
         '入力された WIF は外部オペレーター BLS 鍵を持つ KTDIP3 マスターノードのコールドオーナー鍵です。KTDIP3 Hot/Cold 分離のため、ホットノードの 64 文字 Hex BLS オペレーター鍵を入力してください。',
-      dip3BadgeLabel: 'KTDIP3 • Fairness',
+      dip3BadgeLabel: 'KTDIP3 • KTIP-0016 • SegWit',
       liveMasternodesLabel: 'ライブ稼働マスターノード (On-Chain)',
       quorumScalingNote: '動的スケーリング：5 → 9 → 11 → 15',
-      devFundAddressLabel: 'Developer Fund アドレス (7.0% + 未請求50%)',
+      devFundAddressLabel: 'Developer Fund アドレス (7.0% + 未請求50% • 240ブロック / 2時間)',
       activeQuorumSeed: '決定論的クォーラムシード',
       quorumMembersTitle: 'アクティブ・クォーラムメンバー (選出マスターノード)',
       quorumMembersSubtitle: '次ブロック (H+1) のために VRF/ADAM シードで選出された動的委員会（5〜15ノード；<5 MN 時は実 MN を保持）',
@@ -1269,7 +1269,7 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       step3Title: '3. クォーラム投票へ提出',
       step3Desc: '署名済み Hex を下に貼り付けると、トレジャリー署名を検証して投票を開始します。',
       targetAddressLabel: '受取 KRISTA アドレス',
-      targetAddressHint: '形式：Mainnet は KT... / kt1p...、Testnet/Regtest は kt... / tk1p... / rt1p... / ktrt1p...',
+      targetAddressHint: '形式：Mainnet は KT... / kt1q... / kt1p...、Testnet/Regtest は kt... / tk1q... / tk1p... / ktrt1q... / ktrt1p...',
       targetAddressError: '有効な KRISTA ウォレットアドレスを入力してください。',
       amountLabel: '支出数量 (KRISTA)',
       amountHint: '受取アドレスへ支払う純 KRISTA 数量（例：250.00）',
@@ -1305,16 +1305,16 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       toastCreateErrorTitle: '提案作成エラー',
       toastKeyMismatch: '入力された WIF または BLS 秘密鍵が選択されたマスターノードの公開鍵と一致しません！',
       footerRights: 'KristaTech Developers (KRISTA). オープンソース分散型トレジャリーガバナンス。',
-      archModalTitle: 'KristaTech Core v2.0.0.1 (Proto 71001) — KTDIP3 CBLSSignedData ＆ H+1 クォーラム',
-      archPoint1Title: '1. 動的 LLMQ (5→9→11→15)、KTDIP3 ＆ wallet.dat (mnmeta)',
+      archModalTitle: 'KristaTech Core v2.3.1.0 (Proto 71009) — KTIP-0016・KTIP-0015 ＆ O(1) LLMQ セキュリティ',
+      archPoint1Title: '1. 動的 LLMQ (5→9→11→15)、KTDIP3 ＆ O(1) 99B コンパクト BLS',
       archPoint1Desc:
-        'クォーラムは 2/3+1 BFT 特別多数（<25 MN: 4/5、≥25: 7/9、≥50: 8/11、≥100: 11/15）で動的拡大し、KTDIP3 BLS オペレーター鍵ごとに最大1枠です。masternode.conf は wallet.dat mnmeta と先端駆動のホットノード検出へ移行しました。<5 MN 時（4,200 KRISTA、15承認）は全実ノードを保持し、不足枠は上限付き ADAM プール（最大 1 Coin-Lock [250] + 3 Funded PoW [10] + Open PoW [0 KRISTA]、240鍵 15-bit HashX11KVS）で補填します。',
-      archPoint2Title: '2. 17 KRISTA 開始・7.0% 開発基金・UPGRADE_FAIRNESS Model D',
+        'クォーラムは 2/3+1 BFT 特別多数（<25 MN: 4/5、≥25: 7/9、≥50: 8/11、≥100: 11/15）で動的拡大し、KTDIP3 BLS オペレーター鍵ごとに最大1枠です。masternode.conf は wallet.dat mnmeta へ移行しました。<5 MN 時（4,200 KRISTA、15承認）は全実ノードを保持し、不足枠は ADAM プール（Coin-Lock [250] / Open PoW [0 KRISTA]）で補填します。',
+      archPoint2Title: '2. KTIP-0016 役割分離 (45/35/20)・10 ADAM・KTIP-0015 台帳',
       archPoint2Desc:
-        'ブロック 2+ は 17 KRISTA で開始（259,200ブロック毎に 2.15% 減衰、上限 210M）：7.0% が開発基金（Mainnet #200 有効化）、93.0% が純報酬プールです。均衡型 Model D（UPGRADE_FAIRNESS + Hardening V4）は 4,200:250:10 比例資本 VRF（ADAM_FAIR_COORD_V5 MN 下限 ≥55%）、17種均一アルゴリズム、15枠（8+2+3+2）で 60%/15 = 4.00% 均等配分、10% 署名者 LLMQ（V4 M-4 PoSe：署名で -5 回復・LLMQ 未署名罰則なし、沈黙した一次 ADAM/コーディネーターに +5）、PoL (3x)、50/50 分割を採用します。',
-      archPoint3Title: '3. KTDIP3 Hot/Cold 分離・25秒二重署名防止・ゼロカストディ',
+        'ブロック 2+ は 17 KRISTA で開始（259,200ブロック毎に 2.15% 減衰、上限 210M）：7.0% が開発基金（Mainnet #200、240ブロック / 2時間エポック）、93.0% が純報酬プールです。KTIP-0016 により3層役割分離を適用（MN はマイニング除外；10枠 ADAM：5 Coin-Lock 250 + 5 無料 0 KRISTA、上限 150）：45% MN（10% パッシブ + 最大 35% LLMQ 署名 [M < 25 時は M/25 段階移行]：-5 PoSe、一次コーディネーターのみ +5、120ブロック待機）、35%+ ADAM（3.50%/枠）、20% 生成者（17% ステーカー + 3% コーディネーター、PoL 3x）。KTIP-0015 rewarddb は 4.20 KRISTA / 2,880ブロックで精算（50/50 OP_RETURN <"KTBRN">）。',
+      archPoint3Title: '3. 正規 O(1) CQuorumSignature (0x02/0x03)・Native SegWit・ゼロカストディ',
       archPoint3Desc:
-        'トレジャリー ECDSA ＋ H+1 2/3+1 BFT 特別多数 CBLSSignedData（KRISTA_LLMQ_TREASURY_V1_ ドメインの 145B オペレーター BLS [SignBLSOperatorOnly / DeriveBLSFromCKey] または 209B+ ハイブリッド BLS+ECDSA）と 25秒の二重署名防止保護が必要です。WIF や 64文字 BLS 鍵はブラウザ外へ送信されません。'
+        '従来型トレジャリー ECDSA（SIGHASH_ALL；非 SegWit）＋ H+1 2/3+1 BFT 特別多数正規 O(1) CQuorumSignature（KRISTA_LLMQ_TREASURY_V1_ ドメインの厳密 99B 0x02 集約 BLS または 0x03 ハイブリッド BLS）と 25秒の二重署名防止保護が必要です。受取先は Native SegWit v0 (kt1q...) と Taproot v1 (kt1p...) に対応し、WIF・64文字 BLS 鍵はブラウザ外へ送信されません。'
     }),
     ko: Object.freeze({
       skipToContent: '본문으로 건너뛰기',
@@ -1357,10 +1357,10 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       quorumDip3NeedsOperatorKeyTitle: 'KTDIP3 콜드 소유자 키 감지 — 오퍼레이터 BLS 키 필요',
       quorumDip3NeedsOperatorKeyDesc:
         '이 WIF는 외부 오퍼레이터 BLS 키가 등록된 KTDIP3 마스터노드의 콜드 소유자 키입니다. KTDIP3 Hot/Cold 격리에 따라 핫 노드의 64자리 Hex BLS 오퍼레이터 키를 입력하세요.',
-      dip3BadgeLabel: 'KTDIP3 • Fairness',
+      dip3BadgeLabel: 'KTDIP3 • KTIP-0016 • SegWit',
       liveMasternodesLabel: '실시간 활성 마스터노드 (On-Chain)',
       quorumScalingNote: '동적 확장: 5 → 9 → 11 → 15',
-      devFundAddressLabel: 'Developer Fund 주소 (7.0% + 미청구 50%)',
+      devFundAddressLabel: 'Developer Fund 주소 (7.0% + 미청구 50% • 240블록 / 2시간)',
       activeQuorumSeed: '결정론적 쿼럼 시드',
       quorumMembersTitle: '활성 쿼럼 멤버 (선출된 마스터노드 위원회)',
       quorumMembersSubtitle: '다음 블록(H+1)을 위해 VRF/ADAM 시드로 선출된 동적 위원회 (5~15개 노드; <5 MN 시 실제 MN 보존)',
@@ -1428,7 +1428,7 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       step3Title: '3. 쿼럼 투표 제출',
       step3Desc: '서명된 Hex를 아래에 붙여넣으면 트레저리 서명을 검증하고 투표를 시작합니다.',
       targetAddressLabel: '수신자 KRISTA 주소',
-      targetAddressHint: '형식: 메인넷 KT... / kt1p..., 테스트넷/리그테스트 kt... / tk1p... / rt1p... / ktrt1p...',
+      targetAddressHint: '형식: 메인넷 KT... / kt1q... / kt1p..., 테스트넷/리그테스트 kt... / tk1q... / tk1p... / ktrt1q... / ktrt1p...',
       targetAddressError: '유효한 KRISTA 지갑 주소를 입력하세요.',
       amountLabel: '지출 수량 (KRISTA)',
       amountHint: '수신 주소로 지급할 순 KRISTA 수량 (예: 250.00)',
@@ -1464,16 +1464,16 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       toastCreateErrorTitle: '제안 생성 실패',
       toastKeyMismatch: '입력한 WIF 또는 BLS 개인키가 선택한 마스터노드의 공개키와 일치하지 않습니다!',
       footerRights: 'KristaTech Developers (KRISTA). 오픈소스 탈중앙화 트레저리 거버넌스.',
-      archModalTitle: 'KristaTech Core v2.0.0.1 (Proto 71001) — KTDIP3 CBLSSignedData & H+1 쿼럼',
-      archPoint1Title: '1. 동적 LLMQ (5→9→11→15), KTDIP3 & wallet.dat (mnmeta)',
+      archModalTitle: 'KristaTech Core v2.3.1.0 (Proto 71009) — KTIP-0016, KTIP-0015 & O(1) LLMQ 보안 아키텍처',
+      archPoint1Title: '1. 동적 LLMQ (5→9→11→15), KTDIP3 & O(1) 99B 컴팩트 BLS',
       archPoint1Desc:
-        '쿼럼은 2/3+1 BFT 절대다수 임계값으로 동적 확장(<25 MN: 4/5, ≥25: 7/9, ≥50: 8/11, ≥100: 11/15)되며 KTDIP3 BLS 오퍼레이터당 최대 1석으로 제한됩니다. masternode.conf는 팁 기반 핫 노드 검색을 포함한 wallet.dat mnmeta로 통합되었습니다. 활성 MN <5(4,200 KRISTA, 15 컨펌) 시 실제 MN을 보존하고 쿼터 제한 ADAM 풀(최대 1 Coin-Lock [250] + 3 Funded PoW [10] + Open PoW [0 KRISTA], 240키 15-bit HashX11KVS)에서 채웁니다.',
-      archPoint2Title: '2. 17 KRISTA 시작, 7.0% 펀드 및 UPGRADE_FAIRNESS Model D',
+        '쿼럼은 2/3+1 BFT 절대다수 임계값으로 동적 확장(<25 MN: 4/5, ≥25: 7/9, ≥50: 8/11, ≥100: 11/15)되며 KTDIP3 BLS 오퍼레이터당 최대 1석으로 제한됩니다. masternode.conf는 wallet.dat mnmeta로 통합되었습니다. 활성 MN <5(4,200 KRISTA, 15 컨펌) 시 실제 MN을 보존하고 부족분은 ADAM 풀(Coin-Lock [250] / Open PoW [0 KRISTA])에서 채웁니다.',
+      archPoint2Title: '2. KTIP-0016 역할 분리 (45/35/20), 10 ADAM & KTIP-0015 원장',
       archPoint2Desc:
-        '블록 2+는 17 KRISTA로 시작(259,200블록당 2.15% 감소, 210M 상한)하며 7.0%는 개발 펀드(Mainnet #200 활성화), 93.0%는 순 보상 풀에 배정됩니다. 균형 Model D(UPGRADE_FAIRNESS + Hardening V4)는 4,200:250:10 자본 비례 VRF(ADAM_FAIR_COORD_V5 ≥55% MN 하한), 17개 단일 알고리즘, 15석(8+2+3+2) 60%/15 = 4.00% 균등 보상, 10% 서명자 LLMQ(V4 M-4 PoSe: 서명 시 -5 회복·LLMQ 미서명 페널티 없음, 응답 없는 1차 ADAM/코디네이터 +5), PoL (3x) 및 50/50 분할을 적용합니다.',
-      archPoint3Title: '3. KTDIP3 Hot/Cold 격리, 25초 이중서명 방지 및 제로 커스터디',
+        '블록 2+는 17 KRISTA로 시작(259,200블록당 2.15% 감소, 210M 상한)하며 7.0%는 개발 펀드(Mainnet #200, 240블록 / 2시간 에포크), 93.0%는 순 보상 풀에 배정됩니다. KTIP-0016 3계층 역할 분리(MN 채굴 제외; 10석 ADAM 위원회: 5 Coin-Lock 250 + 5 무료 0 KRISTA, 상한 150)를 적용합니다: 45% MN(10% 패시브 + 최대 35% 서명자 LLMQ [M < 25 시 M/25 점진 적용]: -5 PoSe, 미응답 1차 코디네이터만 +5, 120블록 쿨다운), 35%+ ADAM(좌석당 3.50%) 및 20% 생성자(17% 스테이커 + 3% 코디네이터, PoL 3x). KTIP-0015 rewarddb는 4.20 KRISTA / 2,880블록에서 정산됩니다(50/50 OP_RETURN <"KTBRN">).',
+      archPoint3Title: '3. 정규 O(1) CQuorumSignature (0x02/0x03), Native SegWit & 제로 커스터디',
       archPoint3Desc:
-        '트레저리 ECDSA 및 H+1 2/3+1 BFT 절대다수 CBLSSignedData(KRISTA_LLMQ_TREASURY_V1_ 도메인 145B 순수 오퍼레이터 BLS [SignBLSOperatorOnly / DeriveBLSFromCKey] 또는 209B+ 하이브리드 BLS+ECDSA)와 25초 이중서명 방지 보호가 필요합니다. WIF 또는 64자리 BLS 키는 브라우저를 벗어나지 않습니다.'
+        '레거시 트레저리 ECDSA(SIGHASH_ALL; 비-SegWit) 및 H+1 2/3+1 BFT 절대다수 정규 O(1) CQuorumSignature(KRISTA_LLMQ_TREASURY_V1_ 도메인 정확한 99B 0x02 컴팩트 집계 BLS 또는 0x03 하이브리드 부트스트랩 BLS)와 25초 이중서명 방지 보호가 필요합니다. 수신 주소는 Native SegWit v0(kt1q...)과 Taproot v1(kt1p...)을 지원하며 WIF/64자리 BLS 키는 브라우저를 벗어나지 않습니다.'
     }),
     pt: Object.freeze({
       skipToContent: 'Ir para o conteúdo principal',
@@ -1516,10 +1516,10 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       quorumDip3NeedsOperatorKeyTitle: 'Chave Fria de Proprietário KTDIP3 Detectada — Chave BLS de Operador Necessária',
       quorumDip3NeedsOperatorKeyDesc:
         'Esta chave WIF corresponde ao proprietário frio de um Masternode KTDIP3 com chave BLS de operador externa. Sob o isolamento Hot/Cold KTDIP3, insira a chave secreta BLS de operador (64 hex) do nó ativo.',
-      dip3BadgeLabel: 'KTDIP3 • Fairness',
+      dip3BadgeLabel: 'KTDIP3 • KTIP-0016 • SegWit',
       liveMasternodesLabel: 'Masternodes Ativos ao Vivo (On-Chain)',
       quorumScalingNote: 'Escalonamento Dinâmico: 5 → 9 → 11 → 15',
-      devFundAddressLabel: 'Endereço do Developer Fund (7,0% + 50% Não Reclamado)',
+      devFundAddressLabel: 'Endereço do Developer Fund (7,0% + 50% Não Reclamado • 240 Blocos / 2h)',
       activeQuorumSeed: 'Semente Determinística do Quórum',
       quorumMembersTitle: 'Membros Ativos do Quórum (Comitê de Masternodes)',
       quorumMembersSubtitle:
@@ -1588,7 +1588,7 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       step3Title: '3. Enviar para Votação do Quórum',
       step3Desc: 'Cole o hex assinado abaixo para verificar a assinatura da Tesouraria e abrir a votação.',
       targetAddressLabel: 'Endereço KRISTA Destinatário',
-      targetAddressHint: 'Formato: KT... / kt1p... (Mainnet), kt... / tk1p... / rt1p... / ktrt1p... (Testnet/Regtest)',
+      targetAddressHint: 'Formato: KT... / kt1q... / kt1p... (Mainnet), kt... / tk1q... / tk1p... / ktrt1q... / ktrt1p... (Testnet/Regtest)',
       targetAddressError: 'Insira um endereço KRISTA válido.',
       amountLabel: 'Valor do Gasto (KRISTA)',
       amountHint: 'Valor líquido em KRISTA pago ao destinatário (ex. 250.00)',
@@ -1624,16 +1624,16 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       toastCreateErrorTitle: 'Falha ao Criar Proposta',
       toastKeyMismatch: 'A chave WIF ou BLS inserida não corresponde à chave pública do masternode selecionado!',
       footerRights: 'KristaTech Developers (KRISTA). Governança de tesouraria descentralizada de código aberto.',
-      archModalTitle: 'KristaTech Core v2.0.0.1 (Proto 71001) — Segurança KTDIP3 CBLSSignedData e Quórum H+1',
-      archPoint1Title: '1. LLMQ Dinâmico (5→9→11→15), KTDIP3 e wallet.dat (mnmeta)',
+      archModalTitle: 'KristaTech Core v2.3.1.0 (Proto 71009) — Segurança KTIP-0016, KTIP-0015 e Quórum O(1)',
+      archPoint1Title: '1. LLMQ Dinâmico (5→9→11→15), KTDIP3 e O(1) 99B Compact BLS',
       archPoint1Desc:
-        'O quórum escala dinamicamente com supermaioria BFT 2/3+1 (<25 MNs: 4/5, ≥25: 7/9, ≥50: 8/11, ≥100: 11/15) e no máx. 1 vaga por operador BLS KTDIP3; masternode.conf foi aposentado em favor de wallet.dat mnmeta com descoberta na ponta. Com <5 MNs ativos (4.200 KRISTA, 15 confs), os MNs reais são preservados e o restante vem do pool ADAM com cota limitada (máx. 1 Coin-Lock [250] + 3 Funded PoW [10] + Open PoW [0 KRISTA], 240 chaves HashX11KVS 15-bit).',
-      archPoint2Title: '2. Início 17 KRISTA, 7,0% Tesouraria e UPGRADE_FAIRNESS Model D',
+        'O quórum escala dinamicamente com supermaioria BFT 2/3+1 (<25 MNs: 4/5, ≥25: 7/9, ≥50: 8/11, ≥100: 11/15) e no máx. 1 vaga por operador BLS KTDIP3; masternode.conf foi aposentado em favor de wallet.dat mnmeta. Com <5 MNs ativos (4.200 KRISTA, 15 confs), os MNs reais são preservados e o restante vem do pool ADAM (Coin-Lock [250] / Open PoW [0 KRISTA]).',
+      archPoint2Title: '2. Separação KTIP-0016 (45/35/20), 10 ADAM e Livro KTIP-0015',
       archPoint2Desc:
-        'Bloco 2+ inicia em 17 KRISTA (redução 2,15%/259.200 blocos, teto 210M): 7,0% Developer Fund (ativação Mainnet #200) e 93,0% Pool Líquido. Balanced Model D (UPGRADE_FAIRNESS + Hardening V4) aplica VRF proporcional (4.200:250:10, ADAM_FAIR_COORD_V5 piso ≥55% MN), 17 algoritmos uniformes, 15 assentos (8+2+3+2) com 60%/15 = 4,00% cada, 10% LLMQ signatários (V4 M-4 PoSe: recuperação -5 sem penalidade por omissão no LLMQ; +5 para ADAM/coordenador primário silencioso), PoL (3x) e divisão 50/50.',
-      archPoint3Title: '3. Isolamento KTDIP3 Hot/Cold, Guarda 25s e Assinatura Sem Custódia',
+        'Bloco 2+ inicia em 17 KRISTA (redução 2,15%/259.200 blocos, teto 210M): 7,0% Developer Fund (Mainnet #200, época 240 blocos / 2h) e 93,0% Pool Líquido. KTIP-0016 aplica separação em 3 níveis (MNs fora da mineração; comitê ADAM de 10 vagas: 5 Coin-Lock 250 + 5 Grátis 0 KRISTA, limite 150): 45% MN (10% Passivo + até 35% LLMQ signatários [rampa M/25 com M < 25]: -5 PoSe, +5 apenas ao Coordenador primário, cooldown 120 blocos), 35%+ ADAM (3,50%/vaga) e 20% Produtor (17% Staker + 3% Coordenador, PoL 3x). O livro KTIP-0015 rewarddb liquida em 4,20 KRISTA / 2.880 blocos (50/50 OP_RETURN <"KTBRN">).',
+      archPoint3Title: '3. CQuorumSignature Canônica O(1) (0x02/0x03), Native SegWit e Sem Custódia',
       archPoint3Desc:
-        'Exige Tesouraria ECDSA + supermaioria BFT 2/3+1 H+1 CBLSSignedData (145B Operador BLS [SignBLSOperatorOnly / DeriveBLSFromCKey] ou 209B+ Híbrida BLS+ECDSA sob KRISTA_LLMQ_TREASURY_V1_) com guarda anti-equivocation de 25s. Sua chave WIF ou BLS (64 hex) nunca sai do navegador.'
+        'Exige Tesouraria ECDSA legada (SIGHASH_ALL; não-SegWit) + supermaioria BFT 2/3+1 H+1 CQuorumSignature O(1) (exatos 99B 0x02 Compact Agg BLS ou 0x03 Hybrid Bootstrap BLS sob KRISTA_LLMQ_TREASURY_V1_) com guarda anti-equivocation de 25s. Destinatários suportam Native SegWit v0 (kt1q...) e Taproot v1 (kt1p...); sua chave WIF ou BLS (64 hex) nunca sai do navegador.'
     })
   })
 

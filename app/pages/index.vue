@@ -43,6 +43,12 @@ interface QuorumResponse {
   treasuryPubKey?: string
   treasuryGovernanceStartHeight?: number
   treasuryGovernanceActive?: boolean
+  modelDActive?: boolean
+  adamQuorumEnforced?: boolean
+  segwitActive?: boolean
+  rewardLedgerActive?: boolean
+  treasuryPayoutInterval?: number
+  quorumSignatureFormat?: string
   dip3Active?: boolean
   fairnessActive?: boolean
   activeMasternodeCount?: number
@@ -422,7 +428,7 @@ async function signProposal(proposal: ProposalItem) {
             </span>
 
             <span
-              v-if="quorumData?.dip3Active || quorumData?.fairnessActive"
+              v-if="quorumData?.modelDActive || quorumData?.dip3Active || quorumData?.fairnessActive"
               class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30"
             >
               {{ t('dip3BadgeLabel') }}
@@ -640,7 +646,7 @@ async function signProposal(proposal: ProposalItem) {
         </div>
         <div class="mt-3 flex items-center gap-2">
           <span class="text-lg font-extrabold text-emerald-400">
-            CBLSSignedData
+            O(1) 99B BLS
           </span>
         </div>
         <p class="mt-1 text-xs text-[var(--krista-text-muted)]">

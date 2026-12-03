@@ -6,9 +6,12 @@ import { ripemd160 } from '@noble/hashes/ripemd160'
 
 export const LEGACY_BLS_DST = 'BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_NUL_'
 export const BLS_DST = 'BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_NUL_KRISTA_LLMQ_TREASURY_V1_'
-export const CORE_VERSION = 'v2.0.0.1'
-export const PROTOCOL_VERSION = 71001
+export const CORE_VERSION = 'v2.3.1.0'
+export const PROTOCOL_VERSION = 71009
 export const QUORUM_EQUIVOCATION_GUARD_SECS = 25
+export const QUORUM_SIG_FORMAT_COMPACT_AGG_BLS = 0x02
+export const QUORUM_SIG_FORMAT_HYBRID_BOOTSTRAP_BLS = 0x03
+export const MAX_QUORUM_MEMBERS = 15
 
 export const CHAIN_DEFAULTS: Readonly<
   Record<
@@ -17,24 +20,28 @@ export const CHAIN_DEFAULTS: Readonly<
       devFundAddr: string
       treasuryPubKey: string
       treasuryGovernanceStartHeight: number
+      treasuryPayoutInterval: number
     }>
   >
 > = Object.freeze({
   main: Object.freeze({
     devFundAddr: 'KTeRC2Kj8hXcuzRohxPp2LtYFRJm2BceRoP',
     treasuryPubKey: '022fde6139ab4727f5a3d60a716ad63c57a417e169ceec2c98cba5498df5e8340f',
-    treasuryGovernanceStartHeight: 200
+    treasuryGovernanceStartHeight: 200,
+    treasuryPayoutInterval: 240
   }),
   test: Object.freeze({
     devFundAddr: 'ktEooARF3HdV8w59LUc5jaHrS7GBL7974Uy',
     treasuryPubKey: '03b4394f924c8bdbea7379fbcde9bf1b5a32d0f04631312b18c4ba3889a89b6a0d',
-    treasuryGovernanceStartHeight: 200
+    treasuryGovernanceStartHeight: 200,
+    treasuryPayoutInterval: 20
   }),
   regtest: Object.freeze({
     devFundAddr: 'kt5KNitasi4bEHbQQCrpy6445nJD7uSVNux',
     treasuryPubKey:
       '043969b1b0e6f327de37f297a015d37e2235eaaeeb3933deecd8162c075cee0207b13537618bde640879606001a8136091c62ec272dd0133424a178704e6e75bb7',
-    treasuryGovernanceStartHeight: 100
+    treasuryGovernanceStartHeight: 100,
+    treasuryPayoutInterval: 10
   })
 })
 
@@ -71,8 +78,8 @@ for (let i = 0; i < BASE58_ALPHABET.length; i++) {
 }
 
 const BECH32_CHARSET = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l'
+const BECH32_CONST = 1
 const BECH32M_CONST = 0x2bc830a3
-const BECH32M_LEGACY_CONST = 0x3fffffff
 
 export function hexToBytes(hex: string): Uint8Array {
   const clean = String(hex || '').trim()
@@ -244,55 +251,87 @@ function bech32Polymod(values: number[]): number {
   return chk
 }
 
-function verifyBech32mTaprootChecksum(
+function convert5to8Bits(data5: number[]): Uint8Array | null {
+  let acc = 0
+  let bits = 0
+  const ret: number[] = []
+  for (const value of data5) {
+    if (value < 0 || value > 31) return null
+    acc = (acc << 5) | value
+    bits += 5
+    while (bits >= 8) {
+      bits -= 8
+      ret.push((acc >>> bits) & 0xff)
+    }
+  }
+  if (bits >= 5 || (acc & ((1 << bits) - 1)) !== 0) {
+    return null
+  }
+  return new Uint8Array(ret)
+}
+
+function verifyBech32WitnessAddress(
   address: string,
   expectedHrp: 'kt' | 'tk' | 'rt' | 'rk' | 'ktrt'
 ): boolean {
   const pos = address.lastIndexOf('1')
   if (pos !== expectedHrp.length || address.slice(0, pos) !== expectedHrp) return false
   const dataPart = address.slice(pos + 1)
-  if (dataPart.length !== 59) return false
-  const values: number[] = []
+  if (dataPart.length !== 39 && dataPart.length !== 59) return false
+  const hrpExpanded: number[] = []
   for (let i = 0; i < expectedHrp.length; i++) {
-    values.push(expectedHrp.charCodeAt(i) >>> 5)
+    hrpExpanded.push(expectedHrp.charCodeAt(i) >>> 5)
   }
-  values.push(0)
+  hrpExpanded.push(0)
   for (let i = 0; i < expectedHrp.length; i++) {
-    values.push(expectedHrp.charCodeAt(i) & 31)
+    hrpExpanded.push(expectedHrp.charCodeAt(i) & 31)
   }
+  const dataValues: number[] = []
   for (let i = 0; i < dataPart.length; i++) {
     const idx = BECH32_CHARSET.indexOf(dataPart[i]!)
     if (idx === -1) return false
-    values.push(idx)
+    dataValues.push(idx)
   }
-  if (values[expectedHrp.length * 2 + 1] !== 1) return false
-  const polymod = bech32Polymod(values)
-  return polymod === BECH32M_CONST || polymod === BECH32M_LEGACY_CONST
+  const version = dataValues[0]
+  if (version !== 0 && version !== 1) return false
+  const polymod = bech32Polymod([...hrpExpanded, ...dataValues])
+  if (version === 0 && polymod !== BECH32_CONST) return false
+  if (version === 1 && polymod !== BECH32M_CONST) return false
+  const program = convert5to8Bits(dataValues.slice(1, -6))
+  if (!program) return false
+  if (version === 0) {
+    return program.length === 20 || program.length === 32
+  }
+  return program.length === 32
 }
 
 /**
- * Normalizes a KristaTech address: lowercases Bech32m Taproot addresses (kt1p..., tk1p..., rt1p..., rk1p..., ktrt1p...)
- * while preserving case-sensitive Base58Check addresses (KT... / kt...).
+ * Normalizes a KristaTech address: lowercases Bech32/Bech32m SegWit & Taproot addresses
+ * (kt1q.../kt1p..., tk1q.../tk1p..., rt1.../rk1.../ktrt1...) while preserving case-sensitive
+ * Base58Check addresses (KT... / kt...).
  */
 export function normalizeTaprootAddress(address: string): string {
   const trimmed = String(address || '').trim()
-  if (/^(ktrt|kt|tk|rt|rk)1p[a-zA-Z0-9]{58}$/i.test(trimmed)) {
+  if (/^(ktrt|kt|tk|rt|rk)1[qp][a-zA-Z0-9]{38,58}$/i.test(trimmed)) {
     return trimmed.toLowerCase()
   }
   return trimmed
 }
 
+export const normalizeKristaAddress = normalizeTaprootAddress
+
 /**
  * Validates KristaTech destination addresses across Mainnet ('main'), Testnet ('test'), and Regtest ('regtest').
- * Verifies both Base58Check 4-byte double-SHA256 checksums and BIP-350 Bech32m Taproot checksums.
+ * Verifies Base58Check 4-byte double-SHA256 checksums, BIP-173 Bech32 SegWit v0 (20B/32B),
+ * and BIP-350 Bech32m Taproot v1 (32B) checksums.
  */
 export function isValidKristaAddress(address: unknown, chain?: string): boolean {
   if (typeof address !== 'string') return false
   const trimmed = address.trim()
-  if (trimmed.length < 24 || trimmed.length > 64) return false
+  if (trimmed.length < 24 || trimmed.length > 66) return false
 
-  // Reject mixed-case Bech32m strings per BIP-173/BIP-350
-  if (/^(ktrt|kt|tk|rt|rk)1p/i.test(trimmed)) {
+  // Reject mixed-case Bech32/Bech32m strings per BIP-173/BIP-350
+  if (/^(ktrt|kt|tk|rt|rk)1[qp]/i.test(trimmed)) {
     if (trimmed !== trimmed.toLowerCase() && trimmed !== trimmed.toUpperCase()) {
       return false
     }
@@ -301,13 +340,14 @@ export function isValidKristaAddress(address: unknown, chain?: string): boolean 
   const normalized = normalizeTaprootAddress(trimmed)
   const normChain = (chain || '').toLowerCase()
 
-  // Check Bech32m Taproot format (kt1p..., tk1p..., rt1p..., rk1p..., ktrt1p...)
-  const taprootMatch = normalized.match(/^(ktrt|kt|tk|rt|rk)1p[ac-hj-np-z02-9]{58}$/)
-  if (taprootMatch) {
-    const hrp = taprootMatch[1] as 'kt' | 'tk' | 'rt' | 'rk' | 'ktrt'
+  // Check Bech32 SegWit v0 (1q...) & Bech32m Taproot v1 (1p...) formats
+  const witnessMatch = normalized.match(/^(ktrt|kt|tk|rt|rk)1[qp][ac-hj-np-z02-9]{38,58}$/)
+  if (witnessMatch) {
+    const hrp = witnessMatch[1] as 'kt' | 'tk' | 'rt' | 'rk' | 'ktrt'
     if (normChain === 'main' && hrp !== 'kt') return false
-    if ((normChain === 'test' || normChain === 'regtest') && hrp === 'kt') return false
-    return verifyBech32mTaprootChecksum(normalized, hrp)
+    if (normChain === 'test' && hrp !== 'tk') return false
+    if (normChain === 'regtest' && hrp !== 'ktrt' && hrp !== 'rt' && hrp !== 'rk') return false
+    return verifyBech32WitnessAddress(normalized, hrp)
   }
 
   // Check Base58Check format (KT... on Mainnet, kt... on Testnet/Regtest)
@@ -967,27 +1007,480 @@ export function verifyAggregatedBLSSignatures(
   }
 }
 
-export function serializeQuorumSignatureBytes(
-  txHashHex: string,
-  sigs: Array<{ txhash: string; outidx: number; signature: string }>
-): Uint8Array {
-  const blockHashBuf = hexToBytes(txHashHex).reverse()
-  const parts: Uint8Array[] = [blockHashBuf, writeCompactSizeBytes(sigs.length)]
+export function isSegWitSerializedTx(txBuf: Uint8Array): boolean {
+  return txBuf.length >= 6 && txBuf[4] === 0x00 && txBuf[5] !== 0x00
+}
 
-  for (const item of sigs) {
-    const txhashBuf = hexToBytes(item.txhash).reverse()
-    const outidxBuf = new Uint8Array(4)
-    const outIdxVal = Number(item.outidx) >>> 0
-    outidxBuf[0] = outIdxVal & 0xff
-    outidxBuf[1] = (outIdxVal >>> 8) & 0xff
-    outidxBuf[2] = (outIdxVal >>> 16) & 0xff
-    outidxBuf[3] = (outIdxVal >>> 24) & 0xff
-    const sigBuf = hexToBytes(item.signature)
+export interface QuorumMemberForSigning {
+  txhash: string
+  outidx: number
+  pubkey: string
+  operatorPubKey?: string
+  blsPubKey?: string
+  hasOnChainBls?: boolean
+  quorumIndex?: number
+}
 
-    parts.push(txhashBuf, outidxBuf, writeCompactSizeBytes(sigBuf.length), sigBuf)
+interface ResolvedQuorumMember {
+  memberIdx: number
+  member: QuorumMemberForSigning
+  onChainBlsHex: string
+  hasOnChainBls: boolean
+}
+
+function countMaskBits(mask: number): number {
+  let m = mask & 0x7fff
+  let count = 0
+  while (m !== 0) {
+    count += m & 1
+    m >>>= 1
+  }
+  return count
+}
+
+function resolveQuorumMembersMap(quorumMembers: QuorumMemberForSigning[]): {
+  valid: boolean
+  error?: string
+  byOutpoint: Map<string, ResolvedQuorumMember>
+  byIndex: Map<number, ResolvedQuorumMember>
+  validMemberMask: number
+  onChainBlsMask: number
+} {
+  const byOutpoint = new Map<string, ResolvedQuorumMember>()
+  const byIndex = new Map<number, ResolvedQuorumMember>()
+  if (!Array.isArray(quorumMembers) || quorumMembers.length === 0 || quorumMembers.length > MAX_QUORUM_MEMBERS) {
+    return {
+      valid: false,
+      error: `Invalid quorum member count (${Array.isArray(quorumMembers) ? quorumMembers.length : 0})`,
+      byOutpoint,
+      byIndex,
+      validMemberMask: 0,
+      onChainBlsMask: 0
+    }
   }
 
-  return concatBytes(...parts)
+  let validMemberMask = 0
+  let onChainBlsMask = 0
+
+  for (let i = 0; i < quorumMembers.length; i++) {
+    const member = quorumMembers[i]!
+    const memberIdx = member.quorumIndex !== undefined ? Number(member.quorumIndex) : i
+    if (!Number.isInteger(memberIdx) || memberIdx < 0 || memberIdx >= MAX_QUORUM_MEMBERS) {
+      return {
+        valid: false,
+        error: `Invalid quorum member index (${memberIdx})`,
+        byOutpoint,
+        byIndex,
+        validMemberMask,
+        onChainBlsMask
+      }
+    }
+    if (byIndex.has(memberIdx)) {
+      return {
+        valid: false,
+        error: `Duplicate quorum member index (${memberIdx})`,
+        byOutpoint,
+        byIndex,
+        validMemberMask,
+        onChainBlsMask
+      }
+    }
+    const opCandidate =
+      (member.operatorPubKey && /^[0-9a-fA-F]{96}$/.test(member.operatorPubKey.trim())
+        ? member.operatorPubKey.trim().toLowerCase()
+        : '') ||
+      (member.blsPubKey && /^[0-9a-fA-F]{96}$/.test(member.blsPubKey.trim())
+        ? member.blsPubKey.trim().toLowerCase()
+        : '') ||
+      (/^[0-9a-fA-F]{96}$/.test(String(member.pubkey || '').trim())
+        ? String(member.pubkey).trim().toLowerCase()
+        : '')
+    const hasOnChainBls = member.hasOnChainBls === false ? false : Boolean(member.hasOnChainBls || opCandidate)
+    if (hasOnChainBls && !opCandidate) {
+      return {
+        valid: false,
+        error: `Quorum member #${memberIdx} flagged hasOnChainBls without 96-hex BLS pubkey`,
+        byOutpoint,
+        byIndex,
+        validMemberMask,
+        onChainBlsMask
+      }
+    }
+
+    const resolved: ResolvedQuorumMember = {
+      memberIdx,
+      member,
+      onChainBlsHex: hasOnChainBls ? opCandidate : '',
+      hasOnChainBls
+    }
+    const outpointKey = `${String(member.txhash || '').trim().toLowerCase()}:${Number(member.outidx)}`
+    if (byOutpoint.has(outpointKey)) {
+      return {
+        valid: false,
+        error: `Duplicate quorum collateral outpoint (${outpointKey})`,
+        byOutpoint,
+        byIndex,
+        validMemberMask,
+        onChainBlsMask
+      }
+    }
+    byIndex.set(memberIdx, resolved)
+    byOutpoint.set(outpointKey, resolved)
+
+    const bit = 1 << memberIdx
+    validMemberMask |= bit
+    if (hasOnChainBls) {
+      onChainBlsMask |= bit
+    }
+  }
+
+  return { valid: true, byOutpoint, byIndex, validMemberMask, onChainBlsMask }
+}
+
+/**
+ * Parses and verifies canonical O(1) Compact Aggregated (0x02) or Hybrid Bootstrap (0x03)
+ * CQuorumSignature wire bytes matching CQuorumSignature::Unserialize (src/llmq.h:95-151)
+ * and VerifyQuorumSignatureInternal (src/llmq.cpp:187-328).
+ */
+export function verifyCompactQuorumSignatureBytes(
+  qsigBytes: Uint8Array,
+  txHashHex: string,
+  quorumMembers: QuorumMemberForSigning[]
+): {
+  valid: boolean
+  error?: string
+  format?: 'compact-agg-bls' | 'hybrid-bootstrap-bls'
+  formatByte?: number
+  signerMask?: number
+  aggMask?: number
+  signerCount?: number
+} {
+  try {
+    if (!(qsigBytes instanceof Uint8Array) || qsigBytes.length < 3 || qsigBytes.length > 8192) {
+      return { valid: false, error: 'Invalid serialized CQuorumSignature byte length' }
+    }
+    const resolved = resolveQuorumMembersMap(quorumMembers)
+    if (!resolved.valid) {
+      return { valid: false, error: resolved.error }
+    }
+
+    const formatByte = qsigBytes[0]!
+    const signerMask = qsigBytes[1]! | (qsigBytes[2]! << 8)
+    if (signerMask === 0 || (signerMask & 0x8000) !== 0) {
+      return { valid: false, error: 'Invalid CQuorumSignature signer mask' }
+    }
+    if ((signerMask & ~resolved.validMemberMask) !== 0) {
+      return { valid: false, error: 'Signer mask references unknown quorum member bit' }
+    }
+
+    const threshold = getQuorumMajorityThreshold(quorumMembers.length)
+    const signerCount = countMaskBits(signerMask)
+    if (signerCount < threshold) {
+      return {
+        valid: false,
+        error: `Signer count (${signerCount}) below V4 BFT supermajority threshold (${threshold})`
+      }
+    }
+
+    const msgBlockHash = hexToBytes(txHashHex).reverse()
+    if (msgBlockHash.length !== 32) {
+      return { valid: false, error: 'Invalid proposal txHash byte length' }
+    }
+
+    const seenBlsKeys = new Set<string>()
+    const collectAggPks = (mask: number): Uint8Array[] | string => {
+      const pks: Uint8Array[] = []
+      for (const [idx, entry] of resolved.byIndex.entries()) {
+        if ((mask & (1 << idx)) === 0) continue
+        if (!entry.hasOnChainBls || !entry.onChainBlsHex) {
+          return `Quorum member #${idx} lacks on-chain BLS public key`
+        }
+        if (seenBlsKeys.has(entry.onChainBlsHex)) {
+          return `Duplicate BLS operator public key at member #${idx}`
+        }
+        seenBlsKeys.add(entry.onChainBlsHex)
+        pks.push(hexToBytes(entry.onChainBlsHex))
+      }
+      return pks.length > 0 ? pks : 'Empty aggregated BLS signer mask'
+    }
+
+    if (formatByte === QUORUM_SIG_FORMAT_COMPACT_AGG_BLS) {
+      if (qsigBytes.length !== 99) {
+        return {
+          valid: false,
+          error: `Compact 0x02 CQuorumSignature must be exact 99 bytes (got ${qsigBytes.length})`
+        }
+      }
+      if ((signerMask & ~resolved.onChainBlsMask) !== 0) {
+        return {
+          valid: false,
+          error: 'Compact 0x02 format requires every signer to have an on-chain BLS key'
+        }
+      }
+      const pksOrErr = collectAggPks(signerMask)
+      if (typeof pksOrErr === 'string') {
+        return { valid: false, error: pksOrErr }
+      }
+      const aggPk = bls12_381.aggregatePublicKeys(pksOrErr)
+      const aggSig = new Uint8Array(qsigBytes.subarray(3, 99))
+      if (!bls12_381.verify(aggSig, msgBlockHash, aggPk, { DST: BLS_DST })) {
+        return { valid: false, error: 'Invalid compact 0x02 aggregated BLS12-381 signature' }
+      }
+      return {
+        valid: true,
+        format: 'compact-agg-bls',
+        formatByte,
+        signerMask,
+        aggMask: signerMask,
+        signerCount
+      }
+    }
+
+    if (formatByte === QUORUM_SIG_FORMAT_HYBRID_BOOTSTRAP_BLS) {
+      if (qsigBytes.length < 6) {
+        return { valid: false, error: 'Truncated hybrid 0x03 CQuorumSignature header' }
+      }
+      const aggMask = qsigBytes[3]! | (qsigBytes[4]! << 8)
+      const expectedFallbackMask = signerMask & ~resolved.onChainBlsMask
+      if (
+        expectedFallbackMask === 0 ||
+        (aggMask & ~signerMask) !== 0 ||
+        aggMask === signerMask ||
+        aggMask !== (signerMask & resolved.onChainBlsMask)
+      ) {
+        return { valid: false, error: 'Invalid hybrid 0x03 quorum aggregation/fallback masks' }
+      }
+
+      let offset = 5
+      const allBlsPks: Uint8Array[] = []
+      const allBlsSigs: Uint8Array[] = []
+
+      if (aggMask !== 0) {
+        if (offset + 96 > qsigBytes.length) {
+          return { valid: false, error: 'Truncated hybrid 0x03 aggregated BLS signature' }
+        }
+        const partialAggSig = new Uint8Array(qsigBytes.subarray(offset, offset + 96))
+        offset += 96
+        const pksOrErr = collectAggPks(aggMask)
+        if (typeof pksOrErr === 'string') {
+          return { valid: false, error: pksOrErr }
+        }
+        const partialAggPk = bls12_381.aggregatePublicKeys(pksOrErr)
+        if (!bls12_381.verify(partialAggSig, msgBlockHash, partialAggPk, { DST: BLS_DST })) {
+          return { valid: false, error: 'Invalid hybrid 0x03 partial aggregated BLS signature' }
+        }
+        allBlsPks.push(...pksOrErr)
+        allBlsSigs.push(partialAggSig)
+      }
+
+      const fallbackCountInfo = readCompactSizeBytes(qsigBytes, offset)
+      offset += fallbackCountInfo.size
+      if (
+        fallbackCountInfo.value === 0 ||
+        fallbackCountInfo.value > MAX_QUORUM_MEMBERS ||
+        fallbackCountInfo.value !== countMaskBits(expectedFallbackMask)
+      ) {
+        return { valid: false, error: 'Invalid hybrid 0x03 fallback signature count' }
+      }
+
+      let prevIdx = -1
+      let seenFallbackMask = 0
+      for (let i = 0; i < fallbackCountInfo.value; i++) {
+        if (offset >= qsigBytes.length) {
+          return { valid: false, error: 'Truncated hybrid 0x03 fallback member index' }
+        }
+        const idx = qsigBytes[offset++]!
+        if (idx >= MAX_QUORUM_MEMBERS || idx <= prevIdx || (expectedFallbackMask & (1 << idx)) === 0) {
+          return { valid: false, error: `Invalid or non-canonical fallback member index (${idx})` }
+        }
+        prevIdx = idx
+        seenFallbackMask |= 1 << idx
+
+        const sigLenInfo = readCompactSizeBytes(qsigBytes, offset)
+        offset += sigLenInfo.size
+        if (sigLenInfo.value === 0 || sigLenInfo.value > 512 || offset + sigLenInfo.value > qsigBytes.length) {
+          return { valid: false, error: 'Invalid hybrid 0x03 fallback signature byte length' }
+        }
+        const entrySigBytes = qsigBytes.subarray(offset, offset + sigLenInfo.value)
+        offset += sigLenInfo.value
+
+        const entry = resolved.byIndex.get(idx)
+        if (!entry || entry.hasOnChainBls) {
+          return { valid: false, error: `Invalid hybrid fallback target member #${idx}` }
+        }
+        const parsed = verifyAndParseBLSSignedData(
+          bytesToHex(entrySigBytes),
+          txHashHex,
+          entry.member.pubkey,
+          undefined
+        )
+        if (!parsed.valid || !parsed.blsPubKey || !parsed.blsSig) {
+          return { valid: false, error: parsed.error || `Invalid fallback share for member #${idx}` }
+        }
+        const blsPkHex = bytesToHex(parsed.blsPubKey)
+        if (seenBlsKeys.has(blsPkHex)) {
+          return { valid: false, error: 'Duplicate BLS key across hybrid quorum members' }
+        }
+        seenBlsKeys.add(blsPkHex)
+        allBlsPks.push(parsed.blsPubKey)
+        allBlsSigs.push(parsed.blsSig)
+      }
+
+      if (offset !== qsigBytes.length || seenFallbackMask !== (signerMask & ~aggMask)) {
+        return { valid: false, error: 'Trailing bytes or mask mismatch in hybrid 0x03 CQuorumSignature' }
+      }
+
+      const totalAggPk = bls12_381.aggregatePublicKeys(allBlsPks)
+      const totalAggSig = bls12_381.aggregateSignatures(allBlsSigs)
+      if (!bls12_381.verify(totalAggSig, msgBlockHash, totalAggPk, { DST: BLS_DST })) {
+        return { valid: false, error: 'Invalid total hybrid 0x03 aggregated BLS signature' }
+      }
+
+      return {
+        valid: true,
+        format: 'hybrid-bootstrap-bls',
+        formatByte,
+        signerMask,
+        aggMask,
+        signerCount
+      }
+    }
+
+    return {
+      valid: false,
+      error: `Unsupported CQuorumSignature format byte 0x${formatByte.toString(16)} (expected 0x02 compact or 0x03 hybrid)`
+    }
+  } catch (err: any) {
+    return { valid: false, error: `CQuorumSignature verification failed: ${err.message}` }
+  }
+}
+
+/**
+ * Builds and self-verifies canonical O(1) Compact Aggregated (0x02, 99 bytes) or
+ * Hybrid Bootstrap (0x03) CQuorumSignature wire bytes matching
+ * llmq::BuildCompactQuorumSignature (src/llmq.cpp:340-429).
+ */
+export function buildCompactQuorumSignatureBytes(
+  txHashHex: string,
+  quorumMembers: QuorumMemberForSigning[],
+  signatures: Array<{ txhash: string; outidx: number; pubkey?: string; operatorPubKey?: string; signature: string }>
+): {
+  valid: boolean
+  error?: string
+  format?: 'compact-agg-bls' | 'hybrid-bootstrap-bls'
+  formatByte?: number
+  signerMask?: number
+  aggMask?: number
+  signerCount?: number
+  qsigBytes?: Uint8Array
+} {
+  try {
+    if (!Array.isArray(signatures) || signatures.length === 0) {
+      return { valid: false, error: 'No quorum signatures supplied' }
+    }
+    const resolved = resolveQuorumMembersMap(quorumMembers)
+    if (!resolved.valid) {
+      return { valid: false, error: resolved.error }
+    }
+
+    let signerMask = 0
+    let aggMask = 0
+    const seenBlsKeys = new Set<string>()
+    const vAggSigs: Uint8Array[] = []
+    const vFallback: Array<{ memberIdx: number; sigBytes: Uint8Array }> = []
+
+    for (const share of signatures) {
+      const key = `${String(share.txhash || '').trim().toLowerCase()}:${Number(share.outidx)}`
+      const entry = resolved.byOutpoint.get(key)
+      if (!entry) {
+        return { valid: false, error: `Signer ${key} is not a member of the active quorum` }
+      }
+      const bit = 1 << entry.memberIdx
+      if ((signerMask & bit) !== 0) {
+        return { valid: false, error: `Duplicate signature for quorum member #${entry.memberIdx}` }
+      }
+
+      const parsed = verifyAndParseBLSSignedData(
+        share.signature,
+        txHashHex,
+        entry.member.pubkey,
+        entry.hasOnChainBls ? entry.onChainBlsHex : undefined
+      )
+      if (!parsed.valid || !parsed.blsPubKey || !parsed.blsSig) {
+        return { valid: false, error: parsed.error || `Invalid signature for member #${entry.memberIdx}` }
+      }
+      const blsPkHex = bytesToHex(parsed.blsPubKey)
+      if (seenBlsKeys.has(blsPkHex)) {
+        return { valid: false, error: 'Duplicate BLS operator public key in quorum signature set' }
+      }
+      seenBlsKeys.add(blsPkHex)
+
+      signerMask |= bit
+      if (entry.hasOnChainBls) {
+        aggMask |= bit
+        vAggSigs.push(parsed.blsSig)
+      } else {
+        vFallback.push({
+          memberIdx: entry.memberIdx,
+          sigBytes: hexToBytes(share.signature)
+        })
+      }
+    }
+
+    const threshold = getQuorumMajorityThreshold(quorumMembers.length)
+    const signerCount = countMaskBits(signerMask)
+    if (signerCount < threshold) {
+      return {
+        valid: false,
+        error: `Collected signatures (${signerCount}) below V4 BFT threshold (${threshold})`
+      }
+    }
+
+    let qsigBytes: Uint8Array
+    if (vFallback.length === 0) {
+      const aggSigBytes = bls12_381.aggregateSignatures(vAggSigs)
+      qsigBytes = concatBytes(
+        new Uint8Array([QUORUM_SIG_FORMAT_COMPACT_AGG_BLS, signerMask & 0xff, (signerMask >>> 8) & 0xff]),
+        aggSigBytes
+      )
+    } else {
+      vFallback.sort((a, b) => a.memberIdx - b.memberIdx)
+      const parts: Uint8Array[] = [
+        new Uint8Array([
+          QUORUM_SIG_FORMAT_HYBRID_BOOTSTRAP_BLS,
+          signerMask & 0xff,
+          (signerMask >>> 8) & 0xff,
+          aggMask & 0xff,
+          (aggMask >>> 8) & 0xff
+        ])
+      ]
+      if (aggMask !== 0) {
+        parts.push(bls12_381.aggregateSignatures(vAggSigs))
+      }
+      parts.push(writeCompactSizeBytes(vFallback.length))
+      for (const fb of vFallback) {
+        parts.push(new Uint8Array([fb.memberIdx]), writeCompactSizeBytes(fb.sigBytes.length), fb.sigBytes)
+      }
+      qsigBytes = concatBytes(...parts)
+    }
+
+    const verified = verifyCompactQuorumSignatureBytes(qsigBytes, txHashHex, quorumMembers)
+    if (!verified.valid) {
+      return { valid: false, error: verified.error || 'Self-verification of CQuorumSignature failed' }
+    }
+
+    return {
+      valid: true,
+      format: verified.format,
+      formatByte: verified.formatByte,
+      signerMask: verified.signerMask,
+      aggMask: verified.aggMask,
+      signerCount: verified.signerCount,
+      qsigBytes
+    }
+  } catch (err: any) {
+    return { valid: false, error: `Failed to build compact CQuorumSignature: ${err.message}` }
+  }
 }
 
 export function injectQuorumSigIntoRawTxBytes(

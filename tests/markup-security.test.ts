@@ -106,6 +106,8 @@ describe('Markup, Brand Identity, Accessibility & XSS Surface Audit', () => {
     assert.ok(layoutVue.includes('https://krista.kristalteknoloji.com'), 'default.vue must link to krista.kristalteknoloji.com')
     assert.ok(layoutVue.includes('https://explorer.kristalteknoloji.com'), 'default.vue must link to explorer.kristalteknoloji.com')
     assert.ok(layoutVue.includes('https://github.com/bedri/KristaTech-KRISTA'), 'default.vue must link to bedri/KristaTech-KRISTA')
+    assert.ok(layoutVue.includes('Core v2.3.1.0'), 'default.vue must reference Core v2.3.1.0')
+    assert.ok(layoutVue.includes('Proto 71009'), 'default.vue must reference Proto 71009')
     assert.equal(layoutVue.includes('https://krista.tech'), false, 'default.vue must not use stale krista.tech link')
     assert.equal(layoutVue.includes('KristaTech/Krista-Core'), false, 'default.vue must not use stale Krista-Core repo link')
     assert.ok(appVue.includes("name: 'color-scheme'"), 'app.vue must declare color-scheme meta tag')

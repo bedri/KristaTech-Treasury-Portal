@@ -3,7 +3,7 @@ import { ref, reactive, computed } from 'vue'
 import { useI18n } from '~/composables/useI18n'
 import {
   isValidKristaAddress,
-  normalizeTaprootAddress,
+  normalizeKristaAddress,
   calculateTxHash
 } from '~/utils/treasuryCrypto'
 
@@ -137,7 +137,7 @@ const computedTxHash = computed(() => {
 
 const cliTemplate = computed(() => {
   const addr = isAddressValid.value
-    ? normalizeTaprootAddress(targetAddress.value.trim())
+    ? normalizeKristaAddress(targetAddress.value.trim())
     : '<RECIPIENT_KRISTA_ADDRESS>'
   const amt = isAmountValid.value ? Number(amount.value) : '<AMOUNT>'
   const devFundChangeAddr = quorumData.value?.developerFundAddress || '<DEV_FUND_CHANGE_ADDRESS>'
@@ -211,7 +211,7 @@ async function createProposal() {
     const cleanDescription = normalizedDescription.value.trim()
     const cleanHex = rawTxHex.value.trim()
     const txHash = calculateTxHash(cleanHex)
-    const normalizedAddr = normalizeTaprootAddress(targetAddress.value.trim())
+    const normalizedAddr = normalizeKristaAddress(targetAddress.value.trim())
 
     const res = await $fetch<{ success: boolean; error?: string }>('/api/proposals', {
       method: 'POST',
@@ -522,7 +522,7 @@ async function createProposal() {
             autocorrect="off"
             autocapitalize="none"
             spellcheck="false"
-            placeholder="KT... / kt1p... / kt..."
+            placeholder="KT... / kt1q... / kt1p... / kt..."
             :aria-describedby="addressHasError ? 'target-address-hint target-address-error' : 'target-address-hint'"
             :aria-invalid="addressHasError ? 'true' : 'false'"
             class="krista-input w-full px-3.5 py-2.5 rounded-xl text-sm font-mono bg-[var(--krista-bg-elevated)] text-[var(--krista-text)] border border-[var(--krista-border)] focus:outline-none"

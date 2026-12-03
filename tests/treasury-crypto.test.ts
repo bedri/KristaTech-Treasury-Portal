@@ -9,6 +9,9 @@ import {
   CORE_VERSION,
   PROTOCOL_VERSION,
   QUORUM_EQUIVOCATION_GUARD_SECS,
+  QUORUM_SIG_FORMAT_COMPACT_AGG_BLS,
+  QUORUM_SIG_FORMAT_HYBRID_BOOTSTRAP_BLS,
+  MAX_QUORUM_MEMBERS,
   hexToBytes,
   bytesToHex,
   concatBytes,
@@ -22,11 +25,13 @@ import {
   getQuorumMajorityThreshold,
   isValidKristaAddress,
   normalizeTaprootAddress,
+  normalizeKristaAddress,
   pubkeysMatch,
   writeCompactSizeBytes,
   readCompactSizeBytes,
   getPushDataPrefixBytes,
   extractInputOutpoints,
+  isSegWitSerializedTx,
   extractScriptSigPushesBytes,
   extractScriptSigPushesStrict,
   computeSighashAllBytes,
@@ -37,7 +42,8 @@ import {
   createHybridBLSSignedData,
   verifyAndParseBLSSignedData,
   verifyAggregatedBLSSignatures,
-  serializeQuorumSignatureBytes,
+  buildCompactQuorumSignatureBytes,
+  verifyCompactQuorumSignatureBytes,
   injectQuorumSigIntoRawTxBytes,
   maskIpAddress
 } from '../app/utils/treasuryCrypto.ts'
@@ -142,16 +148,22 @@ describe('treasuryCrypto — Encoding, WIF & Address Validation', () => {
     assert.equal(maskIpAddress('KTeRC2Kj8hXcuzRohxPp2LtYFRJm2BceRoP'), 'On-Chain MN')
   })
 
-  it('enforces Krista Core v2.0.0.1 (Proto 71001) dynamic LLMQ scaling (5->9->11->15), V4 2/3+1 BFT thresholds, V3 Treasury BLS_DST, and governance start heights', () => {
-    assert.equal(CORE_VERSION, 'v2.0.0.1')
-    assert.equal(PROTOCOL_VERSION, 71001)
+  it('enforces Krista Core v2.3.1.0 (Proto 71009) constants, LLMQ scaling (5->9->11->15), V4 2/3+1 BFT thresholds, V3 Treasury BLS_DST, and payout intervals', () => {
+    assert.equal(CORE_VERSION, 'v2.3.1.0')
+    assert.equal(PROTOCOL_VERSION, 71009)
     assert.equal(QUORUM_EQUIVOCATION_GUARD_SECS, 25)
+    assert.equal(QUORUM_SIG_FORMAT_COMPACT_AGG_BLS, 0x02)
+    assert.equal(QUORUM_SIG_FORMAT_HYBRID_BOOTSTRAP_BLS, 0x03)
+    assert.equal(MAX_QUORUM_MEMBERS, 15)
     assert.equal(BLS_DST, 'BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_NUL_KRISTA_LLMQ_TREASURY_V1_')
     assert.equal(LEGACY_BLS_DST, 'BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_NUL_')
 
     assert.equal(CHAIN_DEFAULTS.main?.treasuryGovernanceStartHeight, 200)
     assert.equal(CHAIN_DEFAULTS.test?.treasuryGovernanceStartHeight, 200)
     assert.equal(CHAIN_DEFAULTS.regtest?.treasuryGovernanceStartHeight, 100)
+    assert.equal(CHAIN_DEFAULTS.main?.treasuryPayoutInterval, 240)
+    assert.equal(CHAIN_DEFAULTS.test?.treasuryPayoutInterval, 20)
+    assert.equal(CHAIN_DEFAULTS.regtest?.treasuryPayoutInterval, 10)
 
     // Dynamic LLMQ Quorum Scaling (src/llmq.cpp:GetTargetQuorumSize)
     assert.equal(getTargetQuorumSize(0), 5)
@@ -175,13 +187,15 @@ describe('treasuryCrypto — Encoding, WIF & Address Validation', () => {
     assert.equal(getQuorumMajorityThreshold(11), 8)
     assert.equal(getQuorumMajorityThreshold(15), 11)
 
-    // Taproot normalization (lowercases 62-char Bech32m while preserving Base58Check case)
+    // SegWit v0 & Taproot v1 normalization (lowercases Bech32/Bech32m while preserving Base58Check case)
     assert.equal(
-      normalizeTaprootAddress('KTeRC2Kj8hXcuzRohxPp2LtYFRJm2BceRoP'),
+      normalizeKristaAddress('KTeRC2Kj8hXcuzRohxPp2LtYFRJm2BceRoP'),
       'KTeRC2Kj8hXcuzRohxPp2LtYFRJm2BceRoP'
     )
     const upperTaproot = 'KT1P' + 'Q'.repeat(58)
     assert.equal(normalizeTaprootAddress(upperTaproot), upperTaproot.toLowerCase())
+    assert.equal(normalizeKristaAddress('KT1Q' + 'P'.repeat(38)), ('KT1Q' + 'P'.repeat(38)).toLowerCase())
+    assert.equal(normalizeKristaAddress('KTRT1Q' + 'P'.repeat(38)), ('KTRT1Q' + 'P'.repeat(38)).toLowerCase())
   })
 })
 
@@ -352,12 +366,29 @@ describe('treasuryCrypto — CompactSize, Script Push, Treasury SIGHASH_ALL & Hy
     ])
     assert.equal(aggResult.valid, true)
 
-    const serializedQuorumPayload = serializeQuorumSignatureBytes(txHash, [
-      { txhash: '11'.repeat(32), outidx: 0, signature: sig1.signedDataHex },
-      { txhash: '22'.repeat(32), outidx: 1, signature: sig2.signedDataHex },
-      { txhash: '33'.repeat(32), outidx: 0, signature: sig3.signedDataHex },
-      { txhash: '44'.repeat(32), outidx: 0, signature: sig4.signedDataHex }
+    const mn5 = derivePubKeysFromWIF(createTestWif(0x55, true, 0x80))
+    const hybridQuorumMembers = [
+      { txhash: '11'.repeat(32), outidx: 0, pubkey: mn1.compressedPubKey, hasOnChainBls: false, quorumIndex: 0 },
+      { txhash: '22'.repeat(32), outidx: 1, pubkey: mn2.compressedPubKey, hasOnChainBls: false, quorumIndex: 1 },
+      { txhash: '33'.repeat(32), outidx: 0, pubkey: mn3.compressedPubKey, hasOnChainBls: false, quorumIndex: 2 },
+      { txhash: '44'.repeat(32), outidx: 0, pubkey: mn4.compressedPubKey, hasOnChainBls: false, quorumIndex: 3 },
+      { txhash: '55'.repeat(32), outidx: 0, pubkey: mn5.compressedPubKey, hasOnChainBls: false, quorumIndex: 4 }
+    ]
+    const builtHybrid = buildCompactQuorumSignatureBytes(txHash, hybridQuorumMembers, [
+      { txhash: '11'.repeat(32), outidx: 0, pubkey: mn1.compressedPubKey, signature: sig1.signedDataHex },
+      { txhash: '22'.repeat(32), outidx: 1, pubkey: mn2.compressedPubKey, signature: sig2.signedDataHex },
+      { txhash: '33'.repeat(32), outidx: 0, pubkey: mn3.compressedPubKey, signature: sig3.signedDataHex },
+      { txhash: '44'.repeat(32), outidx: 0, pubkey: mn4.compressedPubKey, signature: sig4.signedDataHex }
     ])
+    assert.equal(builtHybrid.valid, true)
+    assert.equal(builtHybrid.formatByte, QUORUM_SIG_FORMAT_HYBRID_BOOTSTRAP_BLS)
+    assert.equal(builtHybrid.signerCount, 4)
+    assert.ok(builtHybrid.qsigBytes instanceof Uint8Array)
+    const serializedQuorumPayload = builtHybrid.qsigBytes!
+    const verifyHybrid = verifyCompactQuorumSignatureBytes(serializedQuorumPayload, txHash, hybridQuorumMembers)
+    assert.equal(verifyHybrid.valid, true)
+    assert.equal(verifyHybrid.formatByte, QUORUM_SIG_FORMAT_HYBRID_BOOTSTRAP_BLS)
+    assert.equal(verifyHybrid.signerCount, 4)
     const qsigPush = new Uint8Array([
       ...getPushDataPrefixBytes(serializedQuorumPayload.length),
       ...serializedQuorumPayload
@@ -529,7 +560,7 @@ describe('treasuryCrypto — CompactSize, Script Push, Treasury SIGHASH_ALL & Hy
     )
   })
 
-  it('validates 4-char Regtest Bech32m Taproot addresses (ktrt1p...)', () => {
+  it('validates Bech32 Native SegWit v0 (kt1q/tk1q/ktrt1q) & strict BIP-350 Bech32m Taproot v1 (kt1p/tk1p/ktrt1p) addresses', () => {
     const BECH32_CHARSET = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l'
     const GEN = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3]
     const polymod = (vals: number[]) => {
@@ -541,18 +572,118 @@ describe('treasuryCrypto — CompactSize, Script Push, Treasury SIGHASH_ALL & Hy
       }
       return chk
     }
-    const hrp = 'ktrt'
-    const hrpExp = [...[...hrp].map((c) => c.charCodeAt(0) >>> 5), 0, ...[...hrp].map((c) => c.charCodeAt(0) & 31)]
-    // witness v1 + 52 zero 5-bit words (valid length 53 data words before 6 checksum words = 59 chars)
-    const data = [1, ...new Array(52).fill(0)]
-    const enc = polymod([...hrpExp, ...data, 0, 0, 0, 0, 0, 0]) ^ 0x2bc830a3
-    const checksum = Array.from({ length: 6 }, (_, i) => (enc >>> (5 * (5 - i))) & 31)
-    const ktrtAddr = hrp + '1' + [...data, ...checksum].map((v) => BECH32_CHARSET[v]).join('')
+    const encodeWitness = (hrp: string, witver: number, progBytes: number, constant: number) => {
+      const hrpExp = [...[...hrp].map((c) => c.charCodeAt(0) >>> 5), 0, ...[...hrp].map((c) => c.charCodeAt(0) & 31)]
+      const wordCount = Math.ceil((progBytes * 8) / 5)
+      const data = [witver, ...new Array(wordCount).fill(0)]
+      const enc = polymod([...hrpExp, ...data, 0, 0, 0, 0, 0, 0]) ^ constant
+      const checksum = Array.from({ length: 6 }, (_, i) => (enc >>> (5 * (5 - i))) & 31)
+      return hrp + '1' + [...data, ...checksum].map((v) => BECH32_CHARSET[v]).join('')
+    }
+
+    // Mainnet / Testnet / Regtest Bech32 v0 (P2WPKH 20B & P2WSH 32B) with BECH32_CONST = 1
+    const ktP2wpkh = encodeWitness('kt', 0, 20, 1)
+    const ktP2wsh = encodeWitness('kt', 0, 32, 1)
+    const tkP2wpkh = encodeWitness('tk', 0, 20, 1)
+    const ktrtP2wpkh = encodeWitness('ktrt', 0, 20, 1)
+    const ktrtP2wsh = encodeWitness('ktrt', 0, 32, 1)
+    assert.equal(ktP2wpkh.startsWith('kt1q'), true)
+    assert.equal(isValidKristaAddress(ktP2wpkh, 'main'), true)
+    assert.equal(isValidKristaAddress(ktP2wsh, 'main'), true)
+    assert.equal(isValidKristaAddress(ktP2wpkh, 'test'), false)
+    assert.equal(isValidKristaAddress(tkP2wpkh, 'test'), true)
+    assert.equal(isValidKristaAddress(tkP2wpkh, 'main'), false)
+    assert.equal(isValidKristaAddress(ktrtP2wpkh, 'regtest'), true)
+    assert.equal(isValidKristaAddress(ktrtP2wsh, 'regtest'), true)
+    assert.equal(isValidKristaAddress(ktrtP2wpkh, 'main'), false)
+
+    // Strict BIP-350 Bech32m v1 Taproot (kt1p / tk1p / ktrt1p) and rejection of BECH32_CONST=1 on v1
+    const ktTaproot = encodeWitness('kt', 1, 32, 0x2bc830a3)
+    const tkTaproot = encodeWitness('tk', 1, 32, 0x2bc830a3)
+    const ktrtAddr = encodeWitness('ktrt', 1, 32, 0x2bc830a3)
     assert.equal(ktrtAddr.length, 64)
+    assert.equal(isValidKristaAddress(ktTaproot, 'main'), true)
+    assert.equal(isValidKristaAddress(tkTaproot, 'test'), true)
     assert.equal(isValidKristaAddress(ktrtAddr, 'regtest'), true)
     assert.equal(isValidKristaAddress(ktrtAddr, 'main'), false)
+
+    // Reject v1 encoded with legacy BECH32_CONST=1 (must strictly enforce BIP-350)
+    const badConstTaproot = encodeWitness('kt', 1, 32, 1)
+    assert.equal(isValidKristaAddress(badConstTaproot, 'main'), false)
+    // Reject v0 encoded with BECH32M_CONST
+    const badConstSegwit = encodeWitness('kt', 0, 20, 0x2bc830a3)
+    assert.equal(isValidKristaAddress(badConstSegwit, 'main'), false)
+
     // Flip last char -> bad checksum
     const badAddr = ktrtAddr.slice(0, -1) + (ktrtAddr.endsWith('q') ? 'p' : 'q')
     assert.equal(isValidKristaAddress(badAddr, 'regtest'), false)
+  })
+
+  it('enforces Core v2.3.1.0 O(1) 99-byte Compact Aggregated BLS (0x02), rejects SegWit spending tx, and rejects legacy quorum payloads', () => {
+    const legacyTx = hexToBytes(
+      '0200000001' + '11'.repeat(32) + '00000000' + '00' + 'ffffffff' + '01' + '00e1f50500000000' + '1976a914' + '22'.repeat(20) + '88ac' + '00000000'
+    )
+    const segwitTx = hexToBytes(
+      '02000000000101' + '11'.repeat(32) + '00000000' + '00' + 'ffffffff' + '01' + '00e1f50500000000' + '1976a914' + '22'.repeat(20) + '88ac' + '00' + '00000000'
+    )
+    assert.equal(isSegWitSerializedTx(legacyTx), false)
+    assert.equal(isSegWitSerializedTx(segwitTx), true)
+
+    const txHash = 'cd'.repeat(32)
+    const members = [1, 2, 3, 4, 5].map((i) => {
+      const op = deriveBlsPubKeyFromSecret(i.toString(16).padStart(2, '0').repeat(32))
+      return {
+        txhash: i.toString(16).padStart(2, '0').repeat(32),
+        outidx: 0,
+        pubkey: '02' + i.toString(16).padStart(2, '0').repeat(32),
+        operatorPubKey: op.blsPubKeyHex,
+        blsPubKey: op.blsPubKeyHex,
+        hasOnChainBls: true,
+        quorumIndex: i - 1,
+        blsSecretHex: op.blsSecretHex
+      }
+    })
+
+    // 3-of-5 must fail V4 BFT threshold (requires >= 4)
+    const belowThresholdSigs = [0, 1, 2].map((idx) => ({
+      txhash: members[idx]!.txhash,
+      outidx: 0,
+      pubkey: members[idx]!.pubkey,
+      operatorPubKey: members[idx]!.operatorPubKey,
+      signature: createOperatorBLSSignedData(members[idx]!.blsSecretHex, txHash).signedDataHex
+    }))
+    const tooFew = buildCompactQuorumSignatureBytes(txHash, members, belowThresholdSigs)
+    assert.equal(tooFew.valid, false)
+
+    // 4-of-5 (non-contiguous indices 0, 1, 2, 4 -> mask 0b10111 = 23) produces exact 99B 0x02 payload
+    const validSigs = [0, 1, 2, 4].map((idx) => ({
+      txhash: members[idx]!.txhash,
+      outidx: 0,
+      pubkey: members[idx]!.pubkey,
+      operatorPubKey: members[idx]!.operatorPubKey,
+      signature: createOperatorBLSSignedData(members[idx]!.blsSecretHex, txHash).signedDataHex
+    }))
+    const builtCompact = buildCompactQuorumSignatureBytes(txHash, members, validSigs)
+    assert.equal(builtCompact.valid, true)
+    assert.equal(builtCompact.formatByte, QUORUM_SIG_FORMAT_COMPACT_AGG_BLS)
+    assert.equal(builtCompact.signerMask, 0b10111)
+    assert.equal(builtCompact.signerCount, 4)
+    assert.equal(builtCompact.qsigBytes!.length, 99)
+
+    const verifiedCompact = verifyCompactQuorumSignatureBytes(builtCompact.qsigBytes!, txHash, members)
+    assert.equal(verifiedCompact.valid, true)
+    assert.equal(verifiedCompact.formatByte, 0x02)
+    assert.equal(verifiedCompact.signerMask, 0b10111)
+    assert.equal(verifiedCompact.signerCount, 4)
+
+    // Reject tampered byte in 99B signature
+    const tampered = new Uint8Array(builtCompact.qsigBytes!)
+    tampered[50]! ^= 0xff
+    assert.equal(verifyCompactQuorumSignatureBytes(tampered, txHash, members).valid, false)
+
+    // Reject legacy non-compact format bytes (0x00, 0x01)
+    const legacyFmt = new Uint8Array(builtCompact.qsigBytes!)
+    legacyFmt[0] = 0x01
+    assert.equal(verifyCompactQuorumSignatureBytes(legacyFmt, txHash, members).valid, false)
   })
 })

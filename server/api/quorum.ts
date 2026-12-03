@@ -227,7 +227,8 @@ export default defineEventHandler(async (event) => {
       const seenKeys = new Set<string>()
 
       if (Array.isArray(activeQuorum?.members)) {
-        for (const m of activeQuorum.members) {
+        for (let i = 0; i < activeQuorum.members.length; i++) {
+          const m = activeQuorum.members[i]
           const key = `${String(m.txhash || '').toLowerCase()}:${Number(m.outidx)}`
           const liveMn = liveMnByOutpoint.get(key)
           if (liveMn && !seenKeys.has(key)) {
@@ -245,11 +246,14 @@ export default defineEventHandler(async (event) => {
                 : '') ||
               livePk ||
               memberPk
+            const hasOnChainBls = Boolean(m.hasOnChainBls ?? operatorPubKey)
             verifiedFromRpc.push({
               ...liveMn,
               ...m,
+              quorumIndex: i,
               pubkey,
               operatorPubKey: operatorPubKey || undefined,
+              hasOnChainBls,
               proTxHash: liveMn.proTxHash || m.proTxHash || undefined,
               registeredHeight: liveMn.registeredHeight,
               dip3: Boolean(liveMn.proTxHash || m.proTxHash || operatorPubKey),
@@ -264,7 +268,7 @@ export default defineEventHandler(async (event) => {
       if (verifiedFromRpc.length > 0 && Array.isArray(activeQuorum?.members)) {
         selectedMns = verifiedFromRpc.slice(0, targetQuorumSize)
       } else {
-        // Compute deterministic VRF/ADAM score for each live active Masternode using RPC seed or fallback seed
+        // Compute deterministic VRF/ADAM score matching src/llmq.cpp:scoreCandidate(prevout, proTxHash)
         const scoringSeedBuffer =
           seedBuffer ??
           (seedHex ? Buffer.from(seedHex, 'hex').reverse() : await getAdamSeed(seedHeight))
@@ -272,8 +276,12 @@ export default defineEventHandler(async (event) => {
           const txhashBytes = Buffer.from(String(mn.txhash), 'hex').reverse()
           const outidxBytes = Buffer.alloc(4)
           outidxBytes.writeUInt32LE(parseInt(String(mn.outidx), 10) >>> 0, 0)
+          const proTxHashBytes =
+            typeof mn.proTxHash === 'string' && /^[0-9a-fA-F]{64}$/.test(mn.proTxHash.trim())
+              ? Buffer.from(mn.proTxHash.trim(), 'hex').reverse()
+              : Buffer.alloc(32)
 
-          const data = Buffer.concat([scoringSeedBuffer, txhashBytes, outidxBytes])
+          const data = Buffer.concat([scoringSeedBuffer, txhashBytes, outidxBytes, proTxHashBytes])
           const score = doubleSha256(data).reverse().toString('hex')
 
           const livePk = String(mn.pubkey || '').trim()
@@ -283,6 +291,7 @@ export default defineEventHandler(async (event) => {
             mn: {
               ...mn,
               operatorPubKey,
+              hasOnChainBls: Boolean(operatorPubKey),
               dip3: Boolean(mn.proTxHash || operatorPubKey)
             }
           }
@@ -303,10 +312,12 @@ export default defineEventHandler(async (event) => {
       }
     }
 
-    // Mask IP addresses to prevent DDoS/DoS harvesting and assign canonical rank
+    // Mask IP addresses to prevent DDoS/DoS harvesting and assign canonical rank & quorumIndex
     const quorumMembers = selectedMns.map((mn: any, idx: number) => ({
       ...mn,
       rank: idx + 1,
+      quorumIndex: mn.quorumIndex ?? idx,
+      hasOnChainBls: Boolean(mn.hasOnChainBls ?? mn.operatorPubKey),
       ip: maskIpAddress(mn.ip)
     }))
 
@@ -324,6 +335,13 @@ export default defineEventHandler(async (event) => {
       }
       return fallbackActive
     }
+    const modelDActive = isUpgradeActive(['ModelD', 'Model D'], targetHeight >= 200)
+    const adamQuorumEnforced = isUpgradeActive(
+      ['ADAM Quorum Enforcement'],
+      targetHeight > (chain === 'main' ? 200 : 0)
+    )
+    const segwitActive = targetHeight >= 1
+    const rewardLedgerActive = targetHeight >= 1
     const dip3Active = isUpgradeActive(['DIP3', 'KTDIP3 v2'], targetHeight >= 1)
     const fairnessActive = isUpgradeActive(['Fairness'], targetHeight >= 1)
     const hardeningV3Active = isUpgradeActive(['Hardening v3', 'Hardening_v3'], targetHeight >= 1)
@@ -344,6 +362,12 @@ export default defineEventHandler(async (event) => {
       treasuryPubKey,
       treasuryGovernanceStartHeight,
       treasuryGovernanceActive,
+      treasuryPayoutInterval: defaults.treasuryPayoutInterval,
+      quorumSignatureFormat: 'compact-agg-bls-0x02',
+      modelDActive,
+      adamQuorumEnforced,
+      segwitActive,
+      rewardLedgerActive,
       dip3Active,
       fairnessActive,
       hardeningV3Active,

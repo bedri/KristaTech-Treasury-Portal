@@ -13,6 +13,7 @@ import {
 import {
   CHAIN_DEFAULTS,
   blsPubKeysMatch,
+  buildCompactQuorumSignatureBytes,
   bytesToHex,
   calculateTxHash,
   concatBytes,
@@ -20,12 +21,12 @@ import {
   extractScriptSigPushesStrict,
   getPushDataPrefixBytes,
   getQuorumMajorityThreshold,
+  hexToBytes,
   injectQuorumSigIntoRawTxBytes,
+  isSegWitSerializedTx,
   isValidKristaAddress,
-  normalizeTaprootAddress,
+  normalizeKristaAddress,
   pubkeysMatch,
-  serializeQuorumSignatureBytes,
-  verifyAggregatedBLSSignatures,
   verifyAndParseBLSSignedData,
   verifyTreasuryInputSignature
 } from '../utils/treasuryCrypto'
@@ -53,7 +54,8 @@ async function fetchActiveQuorumForSpend() {
   const activeQuorum = await callRpc('getactivequorum', [targetHeight]).catch(() => null)
   const rawMembers = Array.isArray(activeQuorum?.members) ? activeQuorum.members : []
   const members: any[] = []
-  for (const m of rawMembers) {
+  for (let i = 0; i < rawMembers.length; i++) {
+    const m = rawMembers[i]
     const liveMn = liveMnMap.get(`${String(m.txhash || '').toLowerCase()}:${Number(m.outidx)}`)
     if (!liveMn) continue
     const livePk = String(liveMn.pubkey || '').trim()
@@ -67,11 +69,14 @@ async function fetchActiveQuorumForSpend() {
       (/^[0-9a-fA-F]{66,130}$/.test(memberPk) && memberPk.length !== 96 ? memberPk : '') ||
       livePk ||
       memberPk
+    const hasOnChainBls = Boolean(m.hasOnChainBls ?? operatorPubKey)
     members.push({
       ...liveMn,
       ...m,
+      quorumIndex: i,
       pubkey,
       operatorPubKey: operatorPubKey || undefined,
+      hasOnChainBls,
       proTxHash: liveMn.proTxHash || m.proTxHash || undefined,
       ip: liveMn.ip || m.ip
     })
@@ -86,6 +91,7 @@ async function fetchActiveQuorumForSpend() {
         blockChainInfo?.upgrades?.['Treasury Governance']?.activationheight ??
         defaults.treasuryGovernanceStartHeight
     ),
+    quorumSize: rawMembers.length || members.length,
     threshold: Number(
       activeQuorum?.threshold || getQuorumMajorityThreshold(members.length || 5)
     ),
@@ -179,6 +185,14 @@ export default defineEventHandler(async (event) => {
           return { success: false, error: 'Invalid rawTxHex or txHash format/size' }
         }
 
+        if (isSegWitSerializedTx(hexToBytes(cleanRawHex))) {
+          return {
+            success: false,
+            error:
+              'Raw treasury spending transaction must use legacy serialization without SegWit marker/flag (non-witness txid required for DevFund P2PKH spends)'
+          }
+        }
+
         // 1. Verify txHash matches double-SHA256(rawTxHex)
         const computedTxHash = calculateTxHash(cleanRawHex).toLowerCase()
         if (computedTxHash !== cleanTxHash) {
@@ -221,7 +235,7 @@ export default defineEventHandler(async (event) => {
           return { success: false, error: 'Decoded transaction has no inputs or outputs' }
         }
 
-        const cleanTargetAddress = normalizeTaprootAddress(String(targetAddress).trim())
+        const cleanTargetAddress = normalizeKristaAddress(String(targetAddress).trim())
         const requestedAmount = Number(amount)
         if (
           !cleanTargetAddress ||
@@ -329,7 +343,7 @@ export default defineEventHandler(async (event) => {
               error: `Output #${outIdx} must have a single standard destination address`
             }
           }
-          const outAddr = normalizeTaprootAddress(voutAddresses[0]!)
+          const outAddr = normalizeKristaAddress(voutAddresses[0]!)
           const valNum = Number(vout.value)
           const outSats = Number.isFinite(valNum) ? Math.round(valNum * 1e8) : NaN
           if (!Number.isSafeInteger(outSats) || outSats <= 0) {
@@ -525,18 +539,23 @@ export default defineEventHandler(async (event) => {
         const threshold = quorumInfo.threshold
 
         if (proposal.signatures.length >= threshold) {
-          // Verify aggregated BLS12-381 signature across all signing quorum members (matching src/llmq.cpp:101-105)
-          const aggCheck = verifyAggregatedBLSSignatures(proposal.txHash, proposal.signatures)
-          if (!aggCheck.valid) {
+          // Build canonical O(1) Compact Aggregated (0x02, 99B) or Hybrid Bootstrap (0x03) CQuorumSignature
+          const qsigBuild = buildCompactQuorumSignatureBytes(
+            proposal.txHash,
+            quorumInfo.members,
+            proposal.signatures
+          )
+          if (!qsigBuild.valid || !qsigBuild.qsigBytes) {
             return {
               success: false,
-              error: aggCheck.error || 'Aggregated BLS12-381 quorum signature verification failed'
+              error: qsigBuild.error || 'Failed to assemble compact O(1) CQuorumSignature'
             }
           }
 
-          // Serialize CQuorumSignature and inject into all transaction inputs
-          const qsigBuf = serializeQuorumSignatureBytes(proposal.txHash, proposal.signatures)
-          const qsigPush = concatBytes(getPushDataPrefixBytes(qsigBuf.length), qsigBuf)
+          const qsigPush = concatBytes(
+            getPushDataPrefixBytes(qsigBuild.qsigBytes.length),
+            qsigBuild.qsigBytes
+          )
 
           const finalTxBuf = injectQuorumSigIntoRawTxBytes(proposal.rawTxHex, qsigPush)
           const finalTxHex = bytesToHex(finalTxBuf)
@@ -547,6 +566,8 @@ export default defineEventHandler(async (event) => {
             proposal.finalTxid = broadcastResult
             proposal.broadcastTxId = broadcastResult
             proposal.finalTxHex = finalTxHex
+            proposal.quorumFormat = qsigBuild.format
+            proposal.quorumSigBytesLength = qsigBuild.qsigBytes.length
             delete proposal.error
             delete proposal.broadcastError
           } catch (broadcastErr: any) {

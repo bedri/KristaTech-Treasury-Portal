@@ -455,7 +455,7 @@ function isLoopbackHost(hostname: string): boolean {
  */
 export function resolveKristaRpcConfig(): { url: string; authBase64: string } {
   let host = '127.0.0.1'
-  let port = '27998'
+  let port = '27979'
   let user = process.env.NUXT_RPC_USER || ''
   let pass = process.env.NUXT_RPC_PASSWORD || ''
 
