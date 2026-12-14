@@ -6,8 +6,8 @@ import { ripemd160 } from '@noble/hashes/ripemd160'
 
 export const LEGACY_BLS_DST = 'BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_NUL_'
 export const BLS_DST = 'BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_NUL_KRISTA_LLMQ_TREASURY_V1_'
-export const CORE_VERSION = 'v2.3.1.0'
-export const PROTOCOL_VERSION = 71009
+export const CORE_VERSION = 'v2.6.0.0'
+export const PROTOCOL_VERSION = 71012
 export const QUORUM_EQUIVOCATION_GUARD_SECS = 25
 export const QUORUM_SIG_FORMAT_COMPACT_AGG_BLS = 0x02
 export const QUORUM_SIG_FORMAT_HYBRID_BOOTSTRAP_BLS = 0x03

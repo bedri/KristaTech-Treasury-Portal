@@ -148,9 +148,9 @@ describe('treasuryCrypto — Encoding, WIF & Address Validation', () => {
     assert.equal(maskIpAddress('KTeRC2Kj8hXcuzRohxPp2LtYFRJm2BceRoP'), 'On-Chain MN')
   })
 
-  it('enforces Krista Core v2.3.1.0 (Proto 71009) constants, LLMQ scaling (5->9->11->15), V4 2/3+1 BFT thresholds, V3 Treasury BLS_DST, and payout intervals', () => {
-    assert.equal(CORE_VERSION, 'v2.3.1.0')
-    assert.equal(PROTOCOL_VERSION, 71009)
+  it('enforces Krista Core v2.6.0.0 (Proto 71012) constants, LLMQ scaling (5->9->11->15), V4 2/3+1 BFT thresholds, V3 Treasury BLS_DST, and payout intervals', () => {
+    assert.equal(CORE_VERSION, 'v2.6.0.0')
+    assert.equal(PROTOCOL_VERSION, 71012)
     assert.equal(QUORUM_EQUIVOCATION_GUARD_SECS, 25)
     assert.equal(QUORUM_SIG_FORMAT_COMPACT_AGG_BLS, 0x02)
     assert.equal(QUORUM_SIG_FORMAT_HYBRID_BOOTSTRAP_BLS, 0x03)
@@ -619,7 +619,7 @@ describe('treasuryCrypto — CompactSize, Script Push, Treasury SIGHASH_ALL & Hy
     assert.equal(isValidKristaAddress(badAddr, 'regtest'), false)
   })
 
-  it('enforces Core v2.3.1.0 O(1) 99-byte Compact Aggregated BLS (0x02), rejects SegWit spending tx, and rejects legacy quorum payloads', () => {
+  it('enforces Core v2.6.0.0 O(1) 99-byte Compact Aggregated BLS (0x02), rejects SegWit spending tx, and rejects legacy quorum payloads', () => {
     const legacyTx = hexToBytes(
       '0200000001' + '11'.repeat(32) + '00000000' + '00' + 'ffffffff' + '01' + '00e1f50500000000' + '1976a914' + '22'.repeat(20) + '88ac' + '00000000'
     )

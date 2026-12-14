@@ -1,6 +1,6 @@
 # KristaTech Treasury Portal
 
-Zero-custody Layer-1 Developer Fund governance & H+1 LLMQ Quorum signing web portal for **KristaTech (`KRISTA`)**, aligned with **KristaTech Core v2.3.1.0** (`PROTOCOL_VERSION = 71009`, `KTIP-0016`, `KTIP-0015`, `KTDIP3`, Native SegWit v0 + BIP-350 Taproot v1, canonical O(1) `CQuorumSignature`).
+Zero-custody Layer-1 Developer Fund governance & H+1 LLMQ Quorum signing web portal for **KristaTech (`KRISTA`)**, aligned with **KristaTech Core v2.6.0.0** (`PROTOCOL_VERSION = 71012`, `KTIP-0016`, `KTIP-0015`, `KTDIP3`, Native SegWit v0 + BIP-350 Taproot v1, canonical O(1) `CQuorumSignature`).
 
 ## Setup & Commands
 
@@ -23,7 +23,7 @@ By default, the server resolves `kristatechd` JSON-RPC settings from environment
 - `NUXT_TRUST_PROXY`: Set to `'true'` only behind a trusted local/private reverse proxy when honoring `X-Real-IP` / `X-Forwarded-For`.
 - `NUXT_ENABLE_DEVTOOLS`: Set to `'true'` to enable Nuxt DevTools (disabled by default).
 
-## Consensus Alignment (`Core v2.3.1.0` / `Proto 71009`)
+## Consensus Alignment (`Core v2.6.0.0` / `Proto 71012`)
 
 - **Dynamic LLMQ Quorum & `2/3+1` BFT Supermajority:**
   Quorum size scales with active on-chain Masternodes (`GetTargetQuorumSize`), and signature thresholds enforce `min(N, max(2, floor(2N / 3) + 1))` (`GetQuorumThreshold`):

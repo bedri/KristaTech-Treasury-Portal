@@ -189,7 +189,7 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       toastCreateErrorTitle: 'Teklif Oluşturulamadı',
       toastKeyMismatch: 'Girdiğiniz WIF veya BLS gizli anahtarı seçilen masternode’un açık anahtarı ile eşleşmiyor!',
       footerRights: 'KristaTech Developers (KRISTA). Açık kaynaklı merkeziyetsiz hazine yönetişimi.',
-      archModalTitle: 'KristaTech Core v2.3.1.0 (Proto 71009) — KTIP-0016, KTIP-0015 & O(1) LLMQ Hazine Güvenlik Mimarisi',
+      archModalTitle: 'KristaTech Core v2.6.0.0 (Proto 71012) — KTIP-0016, KTIP-0015 & O(1) LLMQ Hazine Güvenlik Mimarisi',
       archPoint1Title: '1. Dinamik LLMQ Quorum (5→9→11→15), KTDIP3 & O(1) 99B Kompakt BLS',
       archPoint1Desc:
         'Aktif Masternode sayısına göre kuorum boyutu dinamik ölçeklenir ve 2/3+1 BFT süper çoğunluğu uygulanır (<25 MN: 4/5, ≥25: 7/9, ≥50: 8/11, ≥100: 11/15); KTDIP3 operatör BLS anahtarı başına en fazla 1 koltuk seçilir. Eski masternode.conf dosyası wallet.dat mnmeta ile değiştirilmiştir. Gerçek MN (<5 MN, 4.200 KRISTA teminat) eksikliklerinde koltuklar ADAM (Coin-Lock [250] / Ücretsiz [0 KRISTA]) havuzundan tamamlanır.',
@@ -350,7 +350,7 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       toastCreateErrorTitle: 'Proposal Creation Failed',
       toastKeyMismatch: 'The entered WIF or BLS secret key does not match the selected masternode public key!',
       footerRights: 'KristaTech Developers (KRISTA). Open-source decentralized treasury governance.',
-      archModalTitle: 'KristaTech Core v2.3.1.0 (Proto 71009) — KTIP-0016, KTIP-0015 & O(1) LLMQ Security Architecture',
+      archModalTitle: 'KristaTech Core v2.6.0.0 (Proto 71012) — KTIP-0016, KTIP-0015 & O(1) LLMQ Security Architecture',
       archPoint1Title: '1. Dynamic LLMQ (5→9→11→15), KTDIP3 & O(1) 99B Compact BLS',
       archPoint1Desc:
         'Quorum size scales dynamically with a 2/3+1 BFT supermajority threshold (<25 MNs: 4/5, ≥25: 7/9, ≥50: 8/11, ≥100: 11/15) and max 1 seat per unique KTDIP3 BLS operator key. Legacy masternode.conf is retired into wallet.dat mnmeta with tip-driven hot node discovery. When <5 active MNs (4,200 KRISTA, 15 confs) exist, all real MNs are preserved and deficits fill from the ADAM pool (Coin-Lock [250] / Open PoW [0 KRISTA]).',
@@ -510,7 +510,7 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       toastCreateErrorTitle: 'Fehler beim Erstellen',
       toastKeyMismatch: 'Der eingegebene WIF- oder BLS-Schlüssel stimmt nicht mit dem gewählten Masternode überein!',
       footerRights: 'KristaTech Developers (KRISTA). Dezentrale Open-Source-Treasury-Governance.',
-      archModalTitle: 'KristaTech Core v2.3.1.0 (Proto 71009) — KTIP-0016, KTIP-0015 & O(1) LLMQ Sicherheit',
+      archModalTitle: 'KristaTech Core v2.6.0.0 (Proto 71012) — KTIP-0016, KTIP-0015 & O(1) LLMQ Sicherheit',
       archPoint1Title: '1. Dynamische LLMQ (5→9→11→15), KTDIP3 & O(1) 99B Kompakt-BLS',
       archPoint1Desc:
         'Das Quorum skaliert dynamisch mit einer 2/3+1-BFT-Supermehrheit (<25 MNs: 4/5, ≥25: 7/9, ≥50: 8/11, ≥100: 11/15) bei max. 1 Platz pro KTDIP3-BLS-Operator; masternode.conf wurde in wallet.dat mnmeta überführt. Bei <5 aktiven MNs (4.200 KRISTA, 15 Bestätigungen) bleiben alle echten MNs erhalten; Defizite füllt der ADAM-Pool (Coin-Lock [250] / Open PoW [0 KRISTA]).',
@@ -670,7 +670,7 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       toastCreateErrorTitle: 'Error al Crear Propuesta',
       toastKeyMismatch: '¡La clave WIF o BLS ingresada no coincide con la clave pública del masternode!',
       footerRights: 'KristaTech Developers (KRISTA). Gobernanza de tesorería descentralizada de código abierto.',
-      archModalTitle: 'KristaTech Core v2.3.1.0 (Proto 71009) — Seguridad KTIP-0016, KTIP-0015 y Quórum O(1)',
+      archModalTitle: 'KristaTech Core v2.6.0.0 (Proto 71012) — Seguridad KTIP-0016, KTIP-0015 y Quórum O(1)',
       archPoint1Title: '1. LLMQ Dinámico (5→9→11→15), KTDIP3 y O(1) 99B Compact BLS',
       archPoint1Desc:
         'El quórum escala dinámicamente con supermayoría BFT 2/3+1 (<25 MNs: 4/5, ≥25: 7/9, ≥50: 8/11, ≥100: 11/15) y máx. 1 plaza por operador BLS KTDIP3; masternode.conf se retiró hacia wallet.dat mnmeta. Con <5 MNs activos (4,200 KRISTA, 15 confs) se preservan los MNs reales y las vacantes se completan desde el pool ADAM (Coin-Lock [250] / Open PoW [0 KRISTA]).',
@@ -830,7 +830,7 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       toastCreateErrorTitle: 'Échec de la Création',
       toastKeyMismatch: 'La clé WIF ou BLS saisie ne correspond pas à la clé publique du masternode sélectionné !',
       footerRights: 'KristaTech Developers (KRISTA). Gouvernance de trésorerie décentralisée open-source.',
-      archModalTitle: 'KristaTech Core v2.3.1.0 (Proto 71009) — Sécurité KTIP-0016, KTIP-0015 & Quorum O(1)',
+      archModalTitle: 'KristaTech Core v2.6.0.0 (Proto 71012) — Sécurité KTIP-0016, KTIP-0015 & Quorum O(1)',
       archPoint1Title: '1. Quorum LLMQ (5→9→11→15), KTDIP3 & O(1) 99B Compact BLS',
       archPoint1Desc:
         'Le quorum évolue dynamiquement avec une supermajorité BFT 2/3+1 (<25 MNs : 4/5, ≥25 : 7/9, ≥50 : 8/11, ≥100 : 11/15) et max 1 siège par opérateur BLS KTDIP3 ; masternode.conf a migré vers wallet.dat mnmeta. Avec <5 MNs actifs (4 200 KRISTA, 15 confs), les MNs réels sont préservés et complétés par le pool ADAM (Coin-Lock [250] / Open PoW [0 KRISTA]).',
@@ -990,7 +990,7 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       toastCreateErrorTitle: 'Ошибка создания предложения',
       toastKeyMismatch: 'Введённый ключ WIF или BLS не соответствует публичному ключу выбранной мастерноды!',
       footerRights: 'KristaTech Developers (KRISTA). Открытое децентрализованное управление казначейством.',
-      archModalTitle: 'KristaTech Core v2.3.1.0 (Proto 71009) — Архитектура KTIP-0016, KTIP-0015 и O(1) LLMQ',
+      archModalTitle: 'KristaTech Core v2.6.0.0 (Proto 71012) — Архитектура KTIP-0016, KTIP-0015 и O(1) LLMQ',
       archPoint1Title: '1. Динамический LLMQ (5→9→11→15), KTDIP3 и O(1) 99B Компакт BLS',
       archPoint1Desc:
         'Кворум масштабируется динамически с порогом супербольшинства BFT 2/3+1 (<25 MN: 4/5, ≥25: 7/9, ≥50: 8/11, ≥100: 11/15), макс. 1 место на оператора BLS KTDIP3; masternode.conf перенесён в wallet.dat mnmeta. При <5 активных MN (4200 KRISTA, 15 подтв.) реальные MN сохраняются, а дефицит заполняет пул ADAM (Coin-Lock [250] / Open PoW [0 KRISTA]).',
@@ -1146,7 +1146,7 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       toastCreateErrorTitle: '创建提案失败',
       toastKeyMismatch: '输入的 WIF 或 BLS 密钥与所选主节点的公钥不匹配！',
       footerRights: 'KristaTech Developers (KRISTA). 开源去中心化财库治理。',
-      archModalTitle: 'KristaTech Core v2.3.1.0 (Proto 71009) — KTIP-0016、KTIP-0015 与 O(1) LLMQ 安全架构',
+      archModalTitle: 'KristaTech Core v2.6.0.0 (Proto 71012) — KTIP-0016、KTIP-0015 与 O(1) LLMQ 安全架构',
       archPoint1Title: '1. 动态 LLMQ (5→9→11→15)、KTDIP3 与 O(1) 99B 紧凑 BLS',
       archPoint1Desc:
         '仲裁采用 2/3+1 BFT 绝对多数阈值并随活跃主节点动态扩展（<25 MN: 4/5、≥25: 7/9、≥50: 8/11、≥100: 11/15），每个 KTDIP3 BLS 操作员最多 1 个席位；masternode.conf 已迁移至 wallet.dat mnmeta。活跃主节点 <5 (4,200 KRISTA, 15 确认) 时保留全部真实主节点，缺额由 ADAM 池（Coin-Lock [250] / Open PoW [0 KRISTA]）补齐。',
@@ -1305,7 +1305,7 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       toastCreateErrorTitle: '提案作成エラー',
       toastKeyMismatch: '入力された WIF または BLS 秘密鍵が選択されたマスターノードの公開鍵と一致しません！',
       footerRights: 'KristaTech Developers (KRISTA). オープンソース分散型トレジャリーガバナンス。',
-      archModalTitle: 'KristaTech Core v2.3.1.0 (Proto 71009) — KTIP-0016・KTIP-0015 ＆ O(1) LLMQ セキュリティ',
+      archModalTitle: 'KristaTech Core v2.6.0.0 (Proto 71012) — KTIP-0016・KTIP-0015 ＆ O(1) LLMQ セキュリティ',
       archPoint1Title: '1. 動的 LLMQ (5→9→11→15)、KTDIP3 ＆ O(1) 99B コンパクト BLS',
       archPoint1Desc:
         'クォーラムは 2/3+1 BFT 特別多数（<25 MN: 4/5、≥25: 7/9、≥50: 8/11、≥100: 11/15）で動的拡大し、KTDIP3 BLS オペレーター鍵ごとに最大1枠です。masternode.conf は wallet.dat mnmeta へ移行しました。<5 MN 時（4,200 KRISTA、15承認）は全実ノードを保持し、不足枠は ADAM プール（Coin-Lock [250] / Open PoW [0 KRISTA]）で補填します。',
@@ -1464,7 +1464,7 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       toastCreateErrorTitle: '제안 생성 실패',
       toastKeyMismatch: '입력한 WIF 또는 BLS 개인키가 선택한 마스터노드의 공개키와 일치하지 않습니다!',
       footerRights: 'KristaTech Developers (KRISTA). 오픈소스 탈중앙화 트레저리 거버넌스.',
-      archModalTitle: 'KristaTech Core v2.3.1.0 (Proto 71009) — KTIP-0016, KTIP-0015 & O(1) LLMQ 보안 아키텍처',
+      archModalTitle: 'KristaTech Core v2.6.0.0 (Proto 71012) — KTIP-0016, KTIP-0015 & O(1) LLMQ 보안 아키텍처',
       archPoint1Title: '1. 동적 LLMQ (5→9→11→15), KTDIP3 & O(1) 99B 컴팩트 BLS',
       archPoint1Desc:
         '쿼럼은 2/3+1 BFT 절대다수 임계값으로 동적 확장(<25 MN: 4/5, ≥25: 7/9, ≥50: 8/11, ≥100: 11/15)되며 KTDIP3 BLS 오퍼레이터당 최대 1석으로 제한됩니다. masternode.conf는 wallet.dat mnmeta로 통합되었습니다. 활성 MN <5(4,200 KRISTA, 15 컨펌) 시 실제 MN을 보존하고 부족분은 ADAM 풀(Coin-Lock [250] / Open PoW [0 KRISTA])에서 채웁니다.',
@@ -1624,7 +1624,7 @@ export const translations: Readonly<Record<LocaleCode, Readonly<Record<string, s
       toastCreateErrorTitle: 'Falha ao Criar Proposta',
       toastKeyMismatch: 'A chave WIF ou BLS inserida não corresponde à chave pública do masternode selecionado!',
       footerRights: 'KristaTech Developers (KRISTA). Governança de tesouraria descentralizada de código aberto.',
-      archModalTitle: 'KristaTech Core v2.3.1.0 (Proto 71009) — Segurança KTIP-0016, KTIP-0015 e Quórum O(1)',
+      archModalTitle: 'KristaTech Core v2.6.0.0 (Proto 71012) — Segurança KTIP-0016, KTIP-0015 e Quórum O(1)',
       archPoint1Title: '1. LLMQ Dinâmico (5→9→11→15), KTDIP3 e O(1) 99B Compact BLS',
       archPoint1Desc:
         'O quórum escala dinamicamente com supermaioria BFT 2/3+1 (<25 MNs: 4/5, ≥25: 7/9, ≥50: 8/11, ≥100: 11/15) e no máx. 1 vaga por operador BLS KTDIP3; masternode.conf foi aposentado em favor de wallet.dat mnmeta. Com <5 MNs ativos (4.200 KRISTA, 15 confs), os MNs reais são preservados e o restante vem do pool ADAM (Coin-Lock [250] / Open PoW [0 KRISTA]).',
